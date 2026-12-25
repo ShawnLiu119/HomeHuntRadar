@@ -114,7 +114,7 @@ python3 -m http.server -d docs 8000
    - `LISTING_YEAR_BUILT_MIN`（例如 `2010`，不填则不限建年）
    - `SKIP_LISTINGS`（设为 `true` 可临时关闭 HomeHarvest 房源抓取）
    - `DASHBOARD_URL`（仅使用自定义域名时设置）
-4. 进入仓库 **Actions → Weekly Williamson County Housing Monitor → Run workflow** 可立即手动测试（勾选 `dry_run` 可仅在日志中预览报告）。
+4. 进入仓库 **Actions → Weekly Housing Monitor → Run workflow** 可立即手动测试（勾选 `dry_run` 可仅在日志中预览报告）。
 5. 自动运行时间：每周一 `14:00 UTC`（奥斯汀时间冬令时 8:00 AM / 夏令时 9:00 AM）。
 
 ## 交互式全美搜索 Web App（FastAPI）

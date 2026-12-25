@@ -1,4 +1,4 @@
-name: Weekly Williamson County Housing Monitor
+name: Weekly Housing Monitor
 
 on:
   schedule:
