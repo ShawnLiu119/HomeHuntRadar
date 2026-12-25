@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>独栋屋市场趋势看板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Header & Top Status Bar -->
+    <header class="space-y-4">
+      <!-- Live Nationwide Search Panel (shown automatically when running via FastAPI app.py) -->
+      <section id="live-search-panel" class="hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 space-y-3" aria-label="全美房产市场搜索">
+        <form id="search-form" class="relative flex flex-col sm:flex-row gap-2" autocomplete="off">
+          <div class="relative flex-1">
+            <input
+              id="search-input"
+              type="text"
+              placeholder="输入任意美国 ZIP (如 78717 / 95014)、学区 (如 Round Rock ISD / Cupertino) 或县 (如 Travis County, TX)..."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            />
+            <div
+              id="search-suggestions"
+              class="hidden absolute z-30 left-0 right-0 mt-1 rounded-xl bg-white shadow-lg ring-1 ring-slate-200 max-h-72 overflow-y-auto divide-y divide-slate-100"
+            ></div>
+          </div>
+          <button
+            id="search-submit"
+            type="submit"
+            class="shrink-0 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 transition"
+          >
+            查询数据
+          </button>
+        </form>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-400">快速切换 / 最近查询：</span>
+          <div id="recent-chips" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <div id="search-loading" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2 text-xs text-indigo-800">
+          正在拉取实时数据…（首次查询未缓存的区域时，Redfin 全美数据集流式筛选约需 5–90 秒；之后会缓存到本地 SQLite 秒开）
+        </div>
+
+        <div id="search-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2 text-xs text-rose-800 flex items-start justify-between gap-3">
+          <span id="search-error-text"></span>
+          <button id="search-error-close" type="button" class="text-rose-600 font-semibold hover:text-rose-900">关闭</button>
+        </div>
+      </section>
+
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-indigo-600 mb-1">
+            <span>Housing Market Monitor</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            独栋屋市场趋势看板
+          </h1>
+          <p class="text-sm text-slate-500 mt-1" id="meta-subtitle">
+            Single Family Residential · 宏观拐点与学区细粒度监控
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <!-- Region / ZIP Selector -->
+          <div class="flex items-center gap-2">
+            <label for="region-select" class="sr-only">选择监控区域</label>
+            <select id="region-select" class="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="county">Williamson County, TX (全县宏观)</option>
+            </select>
+          </div>
+
+          <!-- Range Selector -->
+          <div class="inline-flex rounded-lg bg-white p-1 shadow-sm ring-1 ring-slate-200 self-start sm:self-auto" role="group" aria-label="时间范围">
+            <button type="button" data-range="12" class="range-btn px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-900">12M</button>
+            <button type="button" data-range="24" class="range-btn px-3 py-1.5 text-xs font-semibold rounded-md transition bg-indigo-600 text-white shadow-sm">24M</button>
+            <button type="button" data-range="all" class="range-btn px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-900">全部</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timestamp strip -->
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+        <span>最后更新：<strong class="text-slate-700 font-medium tabular-nums" id="meta-updated">--</strong></span>
+        <span>房产数据周期：<strong class="text-slate-700 font-medium tabular-nums" id="meta-housing-period">--</strong></span>
+        <span id="meta-window-note" class="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">月度数据</span>
+        <span>房贷利率日期：<strong class="text-slate-700 font-medium tabular-nums" id="meta-mortgage-date">--</strong></span>
+      </div>
+
+      <!-- Decision Status Banner -->
+      <div id="status-banner" class="rounded-2xl border p-4 sm:p-5 bg-white border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-start gap-3">
+          <div id="status-badge" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold bg-slate-100 text-slate-700 shrink-0 self-start">
+            <span id="status-emoji">⏳</span>
+            <span id="status-label">正在加载数据…</span>
+          </div>
+          <div class="space-y-1.5 flex-1">
+            <p id="status-summary" class="text-sm text-slate-700 font-medium">正在读取 ./data/history.json</p>
+            <ul id="status-alerts" class="text-xs text-slate-600 space-y-1 hidden"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configurable Alert Thresholds & Metric Definitions -->
+      <section id="thresholds-panel" aria-label="预警触发阈值设置与指标定义" class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold text-slate-900">预警触发阈值设置与指标说明</h2>
+            <span id="threshold-save-status" class="text-[11px] font-medium text-slate-500"></span>
+          </div>
+          <button
+            id="toggle-thresholds-btn"
+            type="button"
+            class="text-xs font-medium text-indigo-600 hover:text-indigo-800 transition"
+          >
+            收起设置
+          </button>
+        </div>
+
+        <form id="thresholds-form" class="p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- MOI Threshold -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="input-threshold-moi" class="text-xs font-semibold text-slate-800">
+                  待售库存月数 (MOI)
+                </label>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">红灯 · 库存收紧</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-500">低于</span>
+                <input
+                  id="input-threshold-moi"
+                  type="number"
+                  step="0.1"
+                  min="0.5"
+                  max="36"
+                  value="4.5"
+                  class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+                <span class="text-xs text-slate-500">个月</span>
+              </div>
+              <p class="text-xs leading-relaxed text-slate-600">
+                <strong>定义：</strong>Months of Inventory，按当前成交速度消化全部在售库存所需的月数。数值越低说明房源越紧缺；低于此值触发 🔴 库存收紧预警（买方议价及 Seller Credit 补贴空间可能收窄）。
+              </p>
+            </div>
+
+            <!-- Median DOM Threshold -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="input-threshold-dom" class="text-xs font-semibold text-slate-800">
+                  库存周转天数 (Median DOM)
+                </label>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">黄灯 · 去化加速</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-500">低于</span>
+                <input
+                  id="input-threshold-dom"
+                  type="number"
+                  step="1"
+                  min="1"
+                  max="365"
+                  value="55"
+                  class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+                <span class="text-xs text-slate-500">天</span>
+              </div>
+              <p class="text-xs leading-relaxed text-slate-600">
+                <strong>定义：</strong>Median Days on Market，房屋从挂牌到进入合同/成交的中位天数。数值越短表示卖得越快；低于此值触发 🟡 去化加速信号（市场活跃度明显回升）。
+              </p>
+            </div>
+
+            <!-- 30Y Mortgage Rate Threshold -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="input-threshold-rate" class="text-xs font-semibold text-slate-800">
+                  30 年固定房贷利率
+                </label>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">黄灯 · 利率拐点</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-500">低于</span>
+                <input
+                  id="input-threshold-rate"
+                  type="number"
+                  step="0.1"
+                  min="0.5"
+                  max="20"
+                  value="6.0"
+                  class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+                <span class="text-xs text-slate-500">%</span>
+              </div>
+              <p class="text-xs leading-relaxed text-slate-600">
+                <strong>定义：</strong>FRED <code>MORTGAGE30US</code>，美国 30 年期固定房贷全国周均利率。利率下行会显著降低月供成本；低于此值触发 🟡 利率拐点信号（观望买家可能集中入场）。
+              </p>
+            </div>
+
+            <!-- Dynamic Break-Even Years Threshold -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="input-threshold-breakeven" class="text-xs font-semibold text-slate-800">
+                  动态盈亏平衡年限
+                </label>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">红灯 · 出手信号</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-500">低于</span>
+                <input
+                  id="input-threshold-breakeven"
+                  type="number"
+                  step="0.1"
+                  min="0.5"
+                  max="30"
+                  value="5.0"
+                  class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+                <span class="text-xs text-slate-500">年</span>
+              </div>
+              <p class="text-xs leading-relaxed text-slate-600">
+                <strong>定义：</strong>Dynamic Break-Even Years，将最新 30 年利率与目标区中位房价代入租买净值模型，计算买房需住满多少年才跑赢租房。低于此值触发 🔴 硬核出手信号。
+              </p>
+            </div>
+
+            <!-- Pending-to-Active Ratio Threshold -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="input-threshold-absorption" class="text-xs font-semibold text-slate-800">
+                  市场吸收速度 (Pending/Active)
+                </label>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">黄灯 · 吸收回暖</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-500">高于</span>
+                <input
+                  id="input-threshold-absorption"
+                  type="number"
+                  step="1"
+                  min="1"
+                  max="100"
+                  value="30"
+                  class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+                <span class="text-xs text-slate-500">%</span>
+              </div>
+              <p class="text-xs leading-relaxed text-slate-600">
+                <strong>定义：</strong>Pending Sales / Active Listings，待成交合同占活跃挂牌的比例。比单纯库存月数更灵敏，往往比成交价反弹提前 1–2 个月预警；高于此值触发 🟡 吸收回暖信号。
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <p class="text-[11px] text-slate-500">
+              提示：调整后立即重算上方状态灯、KPI 徽章、趋势图警戒线与学区对比表，并自动保存（实时模式写入本地 SQLite，静态模式保存在浏览器）。
+            </p>
+            <div class="flex items-center gap-2">
+              <button
+                id="reset-thresholds-btn"
+                type="button"
+                class="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+              >
+                恢复默认
+              </button>
+              <button
+                id="apply-thresholds-btn"
+                type="submit"
+                class="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition"
+              >
+                应用阈值
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </header>
+
+    <!-- Error Notice (Hidden by default) -->
+    <div id="error-box" class="hidden rounded-2xl border border-rose-200 bg-rose-50 p-5 text-rose-900 space-y-2">
+      <h2 class="text-base font-semibold">无法加载市场历史数据 (<code>./data/history.json</code>)</h2>
+      <p id="error-message" class="text-sm text-rose-800"></p>
+      <p class="text-xs text-rose-700">
+        若在本地预览，请勿直接双击打开 HTML 文件（浏览器会拦截 <code>file://</code> 请求）。可在项目根目录运行：
+        <code class="bg-rose-100 px-1.5 py-0.5 rounded font-mono">python3 -m http.server -d docs 8000</code>
+        然后访问 <code class="bg-rose-100 px-1.5 py-0.5 rounded font-mono">http://localhost:8000</code>。
+      </p>
+    </div>
+
+    <!-- Main Dashboard Content -->
+    <main id="dashboard-content" class="space-y-6 hidden">
+      <!-- Core KPI Cards (6) -->
+      <section aria-label="核心监控指标" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- MOI -->
+        <article class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">待售库存月数 (MOI)</h2>
+              <span id="badge-moi" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">&lt; 4.5 月</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="kpi-moi-value" class="text-3xl font-bold tracking-tight tabular-nums text-slate-900">--</span>
+              <span class="text-sm text-slate-500">个月</span>
+            </div>
+            <p class="mt-1.5 text-[11px] leading-snug text-slate-500">
+              按当前成交速度消化现有库存所需月数；越低越偏卖方市场。
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <span class="text-slate-400 block">环比 MoM</span>
+              <span id="kpi-moi-mom" class="font-semibold tabular-nums text-slate-700">--</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">同比 YoY</span>
+              <span id="kpi-moi-yoy" class="font-semibold tabular-nums text-slate-700">--</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Pending Sales -->
+        <article class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">待成交合同 (Pending)</h2>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">需求温度</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="kpi-pending-value" class="text-3xl font-bold tracking-tight tabular-nums text-slate-900">--</span>
+              <span class="text-sm text-slate-500">套</span>
+            </div>
+            <p class="mt-1.5 text-[11px] leading-snug text-slate-500">
+              已签合同尚未过户的套数，领先成交量反映真实买方需求。
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <span class="text-slate-400 block">环比 MoM</span>
+              <span id="kpi-pending-mom" class="font-semibold tabular-nums text-slate-700">--</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">同比 YoY</span>
+              <span id="kpi-pending-yoy" class="font-semibold tabular-nums text-slate-700">--</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Median DOM -->
+        <article class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">库存周转天数 (DOM)</h2>
+              <span id="badge-dom" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">&lt; 55 天</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="kpi-dom-value" class="text-3xl font-bold tracking-tight tabular-nums text-slate-900">--</span>
+              <span class="text-sm text-slate-500">天</span>
+            </div>
+            <p class="mt-1.5 text-[11px] leading-snug text-slate-500">
+              从挂牌到成交的中位天数；越短说明去化越快、竞争越激烈。
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <span class="text-slate-400 block">环比 MoM</span>
+              <span id="kpi-dom-mom" class="font-semibold tabular-nums text-slate-700">--</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">同比 YoY</span>
+              <span id="kpi-dom-yoy" class="font-semibold tabular-nums text-slate-700">--</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 30Y Mortgage Rate -->
+        <article class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">30 年固定房贷利率</h2>
+              <span id="badge-rate" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">&lt; 6.0%</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="kpi-rate-value" class="text-3xl font-bold tracking-tight tabular-nums text-slate-900">--</span>
+              <span class="text-sm text-slate-500">%</span>
+            </div>
+            <p class="mt-1.5 text-[11px] leading-snug text-slate-500">
+              美国 30 年期固定房贷周均利率 (FRED)；下行将刺激买方入场。
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <span class="text-slate-400 block">环比 WoW</span>
+              <span id="kpi-rate-wow" class="font-semibold tabular-nums text-slate-700">--</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">同比 YoY</span>
+              <span id="kpi-rate-yoy" class="font-semibold tabular-nums text-slate-700">--</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Dynamic Break-Even Years -->
+        <article class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">动态盈亏平衡年限</h2>
+              <span id="badge-breakeven" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">&lt; 5.0 年</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="kpi-breakeven-value" class="text-3xl font-bold tracking-tight tabular-nums text-slate-900">--</span>
+              <span id="kpi-breakeven-unit" class="text-sm text-slate-500">年</span>
+            </div>
+            <p id="kpi-breakeven-sentence" class="mt-1.5 text-[11px] leading-snug text-slate-600 font-medium">
+              按当前利率和房价计算买房跑赢租房所需年限。
+            </p>
+            <p id="kpi-breakeven-costs" class="mt-0.5 text-[11px] text-slate-400 tabular-nums"></p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <span class="text-slate-400 block">环比 MoM</span>
+              <span id="kpi-breakeven-mom" class="font-semibold tabular-nums text-slate-700">--</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">同比 YoY</span>
+              <span id="kpi-breakeven-yoy" class="font-semibold tabular-nums text-slate-700">--</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Pending-to-Active Absorption Ratio -->
+        <article class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">市场吸收速度 (P/A)</h2>
+              <span id="badge-absorption" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">&gt; 30%</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="kpi-absorption-value" class="text-3xl font-bold tracking-tight tabular-nums text-slate-900">--</span>
+              <span class="text-sm text-slate-500">%</span>
+            </div>
+            <p class="mt-1.5 text-[11px] leading-snug text-slate-500">
+              Pending / Active Listings，对需求突然回暖最敏感，通常领先房价 1–2 个月。
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <span class="text-slate-400 block">环比 MoM</span>
+              <span id="kpi-absorption-mom" class="font-semibold tabular-nums text-slate-700">--</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">同比 YoY</span>
+              <span id="kpi-absorption-yoy" class="font-semibold tabular-nums text-slate-700">--</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Auxiliary Metrics Bar -->
+      <section aria-label="辅助参考指标" class="bg-white rounded-2xl p-4 sm:px-6 shadow-sm ring-1 ring-slate-200">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div>
+            <div class="text-xs text-slate-500">月末在售库存 (Inventory)</div>
+            <div class="mt-1 flex items-baseline gap-2 flex-wrap">
+              <span id="aux-inventory-value" class="text-lg font-bold tabular-nums text-slate-900">--</span>
+              <span id="aux-inventory-delta" class="text-xs text-slate-500 tabular-nums">--</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">活跃挂牌总量 (Active)</div>
+            <div class="mt-1 flex items-baseline gap-2 flex-wrap">
+              <span id="aux-active-value" class="text-lg font-bold tabular-nums text-slate-900">--</span>
+              <span id="aux-active-delta" class="text-xs text-slate-500 tabular-nums">--</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">中位成交价 (Median Price)</div>
+            <div class="mt-1 flex items-baseline gap-2 flex-wrap">
+              <span id="aux-price-value" class="text-lg font-bold tabular-nums text-slate-900">--</span>
+              <span id="aux-price-delta" class="text-xs text-slate-500 tabular-nums">--</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">月度成交量 (Homes Sold)</div>
+            <div class="mt-1 flex items-baseline gap-2 flex-wrap">
+              <span id="aux-sold-value" class="text-lg font-bold tabular-nums text-slate-900">--</span>
+              <span id="aux-sold-delta" class="text-xs text-slate-500 tabular-nums">--</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Grid (2x2) -->
+      <section aria-label="趋势图表" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Chart 1: MOI -->
+        <article class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200">
+          <div class="mb-3">
+            <h3 class="text-base font-semibold text-slate-900">1. 买房窗口核心趋势 — 待售库存月数 (MOI)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">红色虚线为收紧预警线；跌破阈值意味着买方议价空间可能收窄。</p>
+          </div>
+          <div class="relative h-72 sm:h-80">
+            <canvas id="chart-moi"></canvas>
+          </div>
+        </article>
+
+        <!-- Chart 2: Active/Inventory vs Pending -->
+        <article class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200">
+          <div class="mb-3">
+            <h3 class="text-base font-semibold text-slate-900">2. 供需关系趋势 — 在售库存 vs 待成交合同</h3>
+            <p class="text-xs text-slate-500 mt-0.5">观察活跃挂牌、月末库存与真实买方需求 (Pending) 的背离或收敛。</p>
+          </div>
+          <div class="relative h-72 sm:h-80">
+            <canvas id="chart-supply-demand"></canvas>
+          </div>
+        </article>
+
+        <!-- Chart 3: DOM + Median Sale Price (Dual Axis) -->
+        <article class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200">
+          <div class="mb-3">
+            <h3 class="text-base font-semibold text-slate-900">3. 去化速度与价格 — Median DOM 与中位成交价</h3>
+            <p class="text-xs text-slate-500 mt-0.5">左轴为周转天数（含去化加速警戒线），右轴为非季调中位成交价。</p>
+          </div>
+          <div class="relative h-72 sm:h-80">
+            <canvas id="chart-dom-price"></canvas>
+          </div>
+        </article>
+
+        <!-- Chart 4: 30Y Fixed Mortgage Rate -->
+        <article class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200">
+          <div class="mb-3">
+            <h3 class="text-base font-semibold text-slate-900">4. 宏观利率走势 — 美国 30 年固定房贷利率</h3>
+            <p class="text-xs text-slate-500 mt-0.5">FRED <code>MORTGAGE30US</code> 周度数据；黄色虚线为利率拐点参考线。</p>
+          </div>
+          <div class="relative h-72 sm:h-80">
+            <canvas id="chart-rate"></canvas>
+          </div>
+        </article>
+
+        <!-- Chart 5: Dynamic Break-Even Years -->
+        <article class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200">
+          <div class="mb-3">
+            <h3 class="text-base font-semibold text-slate-900">5. 动态盈亏平衡年限走势 — Break-Even Years</h3>
+            <p class="text-xs text-slate-500 mt-0.5">代入历史房贷利率与中位房价计算；跌破红色虚线（默认 5.0 年）是硬核出手信号。</p>
+          </div>
+          <div class="relative h-72 sm:h-80">
+            <canvas id="chart-breakeven"></canvas>
+          </div>
+        </article>
+
+        <!-- Chart 6: Pending-to-Active Absorption Ratio -->
+        <article class="bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200">
+          <div class="mb-3">
+            <h3 class="text-base font-semibold text-slate-900">6. 市场吸收速度走势 — Pending-to-Active Ratio</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Pending / Active Listings (%)；高于黄色虚线说明需求加速吞噬库存，领先房价反弹。</p>
+          </div>
+          <div class="relative h-72 sm:h-80">
+            <canvas id="chart-absorption"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <!-- Phase 3: ZIP Horizontal Comparison Table -->
+      <section id="zip-comparison-section" aria-label="核心学区 ZIP 横向对比" class="hidden bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-base font-semibold text-slate-900">核心 10 分学区 ZIP 横向对比</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              点击任意行可切换上方 KPI 与 4 组趋势图。注：Redfin ZIP 指标为 3 个月滚动窗口，全县指标为单月数据。
+            </p>
+          </div>
+        </div>
+        <div class="overflow-x-auto -mx-2 px-2">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead>
+              <tr class="text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-2.5 pr-4">区域</th>
+                <th class="py-2.5 px-3">状态</th>
+                <th class="py-2.5 px-3 text-right">MOI (月)</th>
+                <th class="py-2.5 px-3 text-right">DOM (天)</th>
+                <th class="py-2.5 px-3 text-right">吸收率</th>
+                <th class="py-2.5 px-3 text-right">盈亏 (年)</th>
+                <th class="py-2.5 px-3 text-right">中位成交价</th>
+                <th class="py-2.5 px-3 text-right">价格 YoY</th>
+                <th class="py-2.5 pl-3 text-right">数据周期</th>
+              </tr>
+            </thead>
+            <tbody id="zip-comparison-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Phase 4: Micro Listings Tracker (HomeHarvest) -->
+      <section id="listings-section" aria-label="精选学区房源追踪" class="hidden bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h3 class="text-base font-semibold text-slate-900">精选学区房源追踪 (新盘 / 降价盘)</h3>
+            <p class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span id="listings-criteria">--</span>
+              <span class="text-slate-300">•</span>
+              <span id="listings-summary" class="font-medium text-slate-700">--</span>
+            </p>
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 p-1 self-start md:self-auto" role="group" aria-label="房源筛选">
+            <button type="button" data-filter="all" class="listing-filter-btn px-3 py-1 text-xs font-semibold rounded-md transition bg-white text-slate-900 shadow-sm">全部</button>
+            <button type="button" data-filter="new" class="listing-filter-btn px-3 py-1 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-900">仅新盘</button>
+            <button type="button" data-filter="drop" class="listing-filter-btn px-3 py-1 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-900">仅降价</button>
+          </div>
+        </div>
+
+        <!-- Live spec filter controls (shown in FastAPI live mode) -->
+        <form id="live-listing-controls" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap items-end gap-3 text-xs">
+          <label class="flex flex-col gap-1">
+            <span class="text-slate-500 font-medium">最少卧室</span>
+            <input id="filter-beds" type="number" min="0" max="20" value="3" class="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-900 tabular-nums" />
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-slate-500 font-medium">最小面积 (Sqft)</span>
+            <input id="filter-sqft" type="number" min="0" step="100" value="2000" class="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-900 tabular-nums" />
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-slate-500 font-medium">最低价 ($)</span>
+            <input id="filter-price-min" type="number" min="0" step="10000" value="480000" class="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-900 tabular-nums" />
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-slate-500 font-medium">最高价 ($)</span>
+            <input id="filter-price-max" type="number" min="0" step="10000" value="600000" class="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-900 tabular-nums" />
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-slate-500 font-medium">最早建年 (可选)</span>
+            <input id="filter-year-built" type="number" min="1800" max="2035" placeholder="不限" class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-900 tabular-nums" />
+          </label>
+          <button id="fetch-listings-btn" type="submit" class="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition">
+            查询在售房源
+          </button>
+        </form>
+
+        <div id="listings-notice" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 text-xs text-amber-800"></div>
+        <div class="overflow-x-auto -mx-2 px-2">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead>
+              <tr class="text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-2.5 pr-3">标签</th>
+                <th class="py-2.5 px-3">地址 / 学区 ZIP</th>
+                <th class="py-2.5 px-3 text-right">挂牌价</th>
+                <th class="py-2.5 px-3 text-right">单价</th>
+                <th class="py-2.5 px-3">户型 / 面积 / 建年</th>
+                <th class="py-2.5 pl-3 text-right">DOM</th>
+              </tr>
+            </thead>
+            <tbody id="listings-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="pt-2 pb-6 text-center text-xs text-slate-400 space-y-1">
+      <p>数据源：Redfin Data Center (AWS S3 Public Data) &amp; FRED (Federal Reserve Bank of St. Louis · MORTGAGE30US)</p>
+      <p>由 GitHub Actions 每周自动更新并通过 GitHub Pages 零成本托管</p>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const annotationPlugin =
+        window["chartjs-plugin-annotation"] || window.ChartAnnotation;
+      if (annotationPlugin && window.Chart && typeof Chart.register === "function") {
+        Chart.register(annotationPlugin);
+      }
+
+      const HAS_ANNOTATION = Boolean(annotationPlugin);
+      const THRESHOLDS_STORAGE_KEY = "williamson_monitor_thresholds_v1";
+      const DEFAULT_THRESHOLDS = {
+        months_of_supply_below: 4.5,
+        median_dom_below: 55,
+        mortgage_30y_below: 6.0,
+        break_even_years_below: 5.0,
+        pending_to_active_above: 30.0,
+      };
+      let customThresholds = null;
+      let isLiveMode = false;
+      let dashboardData = null;
+      let listingsData = null;
+      let activeRange = "24";
+      let activeRegion = "county";
+      let activeListingFilter = "all";
+      let suggestTimer = null;
+      const chartInstances = {};
+
+      function loadStoredThresholds() {
+        try {
+          const raw = localStorage.getItem(THRESHOLDS_STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (
+            isNum(parsed.months_of_supply_below) && parsed.months_of_supply_below > 0 &&
+            isNum(parsed.median_dom_below) && parsed.median_dom_below > 0 &&
+            isNum(parsed.mortgage_30y_below) && parsed.mortgage_30y_below > 0
+          ) {
+            return {
+              months_of_supply_below: Number(parsed.months_of_supply_below),
+              median_dom_below: Number(parsed.median_dom_below),
+              mortgage_30y_below: Number(parsed.mortgage_30y_below),
+              break_even_years_below: isNum(parsed.break_even_years_below) && parsed.break_even_years_below > 0
+                ? Number(parsed.break_even_years_below)
+                : DEFAULT_THRESHOLDS.break_even_years_below,
+              pending_to_active_above: isNum(parsed.pending_to_active_above) && parsed.pending_to_active_above > 0
+                ? Number(parsed.pending_to_active_above)
+                : DEFAULT_THRESHOLDS.pending_to_active_above,
+            };
+          }
+        } catch (_err) {
+          // Ignore invalid localStorage
+        }
+        return null;
+      }
+
+      function getEffectiveThresholds(data) {
+        if (customThresholds) return { ...DEFAULT_THRESHOLDS, ...customThresholds };
+        if (data && data.thresholds) {
+          return {
+            months_of_supply_below: isNum(data.thresholds.months_of_supply_below)
+              ? data.thresholds.months_of_supply_below
+              : DEFAULT_THRESHOLDS.months_of_supply_below,
+            median_dom_below: isNum(data.thresholds.median_dom_below)
+              ? data.thresholds.median_dom_below
+              : DEFAULT_THRESHOLDS.median_dom_below,
+            mortgage_30y_below: isNum(data.thresholds.mortgage_30y_below)
+              ? data.thresholds.mortgage_30y_below
+              : DEFAULT_THRESHOLDS.mortgage_30y_below,
+            break_even_years_below: isNum(data.thresholds.break_even_years_below)
+              ? data.thresholds.break_even_years_below
+              : DEFAULT_THRESHOLDS.break_even_years_below,
+            pending_to_active_above: isNum(data.thresholds.pending_to_active_above)
+              ? data.thresholds.pending_to_active_above
+              : DEFAULT_THRESHOLDS.pending_to_active_above,
+          };
+        }
+        return { ...DEFAULT_THRESHOLDS };
+      }
+
+      function syncThresholdInputs(thresholds) {
+        const moiEl = document.getElementById("input-threshold-moi");
+        const domEl = document.getElementById("input-threshold-dom");
+        const rateEl = document.getElementById("input-threshold-rate");
+        const beEl = document.getElementById("input-threshold-breakeven");
+        const absEl = document.getElementById("input-threshold-absorption");
+        if (moiEl) moiEl.value = thresholds.months_of_supply_below;
+        if (domEl) domEl.value = thresholds.median_dom_below;
+        if (rateEl) rateEl.value = thresholds.mortgage_30y_below;
+        if (beEl) beEl.value = thresholds.break_even_years_below;
+        if (absEl) absEl.value = thresholds.pending_to_active_above;
+      }
+
+      function evaluateStatusClient(kpis, thresholds) {
+        const moi = kpis && kpis.months_of_supply ? kpis.months_of_supply.value : null;
+        const dom = kpis && kpis.median_dom ? kpis.median_dom.value : null;
+        const rate = kpis && kpis.mortgage_30y ? kpis.mortgage_30y.value : null;
+        const be = kpis && kpis.break_even_years ? kpis.break_even_years.value : null;
+        const p2a = kpis && kpis.pending_to_active_ratio ? kpis.pending_to_active_ratio.value : null;
+        const alerts = [];
+
+        if (isNum(moi) && moi < thresholds.months_of_supply_below) {
+          alerts.push({
+            code: "MOI_TIGHTENING",
+            severity: "red",
+            emoji: "🔴",
+            label: "库存收紧预警",
+            detail: `待售库存月数 (MOI) = ${moi.toFixed(1)} 个月 (低于预警线 ${thresholds.months_of_supply_below.toFixed(1)} 个月)`,
+            guidance: "买方议价空间和 Seller Credit / 2-1 Buydown 补贴可能收窄。",
+          });
+        }
+        if (isNum(dom) && dom < thresholds.median_dom_below) {
+          alerts.push({
+            code: "DOM_ACCELERATING",
+            severity: "yellow",
+            emoji: "🟡",
+            label: "去化加速信号",
+            detail: `库存周转天数 (Median DOM) = ${Math.round(dom)} 天 (低于预警线 ${Math.round(thresholds.median_dom_below)} 天)`,
+            guidance: "房屋周转明显变快，市场活跃度回升。",
+          });
+        }
+        if (isNum(rate) && rate < thresholds.mortgage_30y_below) {
+          alerts.push({
+            code: "RATE_INFLECTION",
+            severity: "yellow",
+            emoji: "🟡",
+            label: "利率拐点信号",
+            detail: `30 年固定房贷利率 (MORTGAGE30US) = ${rate.toFixed(2)}% (低于预警线 ${thresholds.mortgage_30y_below.toFixed(2)}%)`,
+            guidance: "买房盈亏平衡点大幅前移，观望买家可能集中入场。",
+          });
+        }
+        if (isNum(be) && be < thresholds.break_even_years_below) {
+          alerts.push({
+            code: "BREAK_EVEN_READY",
+            severity: "red",
+            emoji: "🔴",
+            label: "盈亏平衡出手信号",
+            detail: `动态盈亏平衡年限 = ${be.toFixed(1)} 年 (低于出手线 ${thresholds.break_even_years_below.toFixed(1)} 年)`,
+            guidance: "按当前利率和房价，买房持有不到阈值年限即可跑赢租房，属于硬核出手窗口。",
+          });
+        }
+        if (isNum(p2a) && p2a > thresholds.pending_to_active_above) {
+          alerts.push({
+            code: "ABSORPTION_SURGE",
+            severity: "yellow",
+            emoji: "🟡",
+            label: "吸收速度回暖信号",
+            detail: `市场吸收速度 (Pending/Active) = ${p2a.toFixed(1)}% (高于预警线 ${thresholds.pending_to_active_above.toFixed(1)}%)`,
+            guidance: "买方需求正在加速消化挂牌库存，往往领先成交价反弹 1–2 个月。",
+          });
+        }
+
+        if (alerts.some((a) => a.severity === "red")) {
+          return {
+            level: "red",
+            emoji: "🔴",
+            label: "库存收紧预警",
+            summary: "核心买方窗口出现收紧信号，建议密切评估看房与议价节奏。",
+            alerts,
+          };
+        }
+        if (alerts.length > 0) {
+          return {
+            level: "yellow",
+            emoji: "🟡",
+            label: "市场拐点关注",
+            summary: "出现去化加速或利率下行信号，建议提升关注频率。",
+            alerts,
+          };
+        }
+        return {
+          level: "green",
+          emoji: "🟢",
+          label: "买方占优 / 维持观望",
+          summary: "库存与周转仍偏向买家，可继续按原计划租房观察或从容议价。",
+          alerts: [],
+        };
+      }
+
+      const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+
+      function fmtNumber(val, decimals = 0, prefix = "", suffix = "") {
+        if (!isNum(val)) return "N/A";
+        const formatted = val.toLocaleString("en-US", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        });
+        return `${prefix}${formatted}${suffix}`;
+      }
+
+      function fmtDelta(diff, pct, { decimals = 1, unit = "", prefix = "", showPct = true } = {}) {
+        if (!isNum(diff)) return "N/A";
+        const sign = diff > 0 ? "+" : diff < 0 ? "-" : "";
+        const absText = Math.abs(diff).toLocaleString("en-US", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        });
+        const base = `${sign}${prefix}${absText}${unit}`;
+        if (showPct && isNum(pct)) {
+          const pctSign = pct > 0 ? "+" : "";
+          return `${base} (${pctSign}${pct.toFixed(1)}%)`;
+        }
+        return base;
+      }
+
+      function formatMonthLabel(dateStr) {
+        if (!dateStr) return "";
+        return dateStr.slice(0, 7);
+      }
+
+      function formatTimestamp(isoStr) {
+        if (!isoStr) return "--";
+        const dt = new Date(isoStr);
+        if (Number.isNaN(dt.getTime())) return isoStr;
+        return dt.toLocaleString("zh-CN", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+          timeZoneName: "short",
+        });
+      }
+
+      function setDeltaClass(el, diff, invert = false) {
+        el.classList.remove("text-emerald-600", "text-rose-600", "text-slate-700");
+        if (!isNum(diff) || diff === 0) {
+          el.classList.add("text-slate-700");
+          return;
+        }
+        const positiveIsRisk = !invert;
+        const isRisk = positiveIsRisk ? diff > 0 : diff < 0;
+        el.classList.add(isRisk ? "text-rose-600" : "text-emerald-600");
+      }
+
+      function setThresholdBadge(el, value, threshold, text, level = "yellow") {
+        el.textContent = text;
+        el.className = "text-[11px] font-medium px-2 py-0.5 rounded-full";
+        if (isNum(value) && value < threshold) {
+          if (level === "red") {
+            el.classList.add("bg-rose-100", "text-rose-700");
+          } else {
+            el.classList.add("bg-amber-100", "text-amber-800");
+          }
+        } else {
+          el.classList.add("bg-emerald-50", "text-emerald-700");
+        }
+      }
+
+      function getActiveView(data, regionKey) {
+        const countyLatest = data.latest || {};
+        const countyKpis = countyLatest.kpis || {};
+        const zipMap = data.zip_codes && typeof data.zip_codes === "object" ? data.zip_codes : {};
+
+        if (regionKey !== "county" && zipMap[regionKey]) {
+          const z = zipMap[regionKey];
+          const zLatest = z.latest || {};
+          return {
+            key: regionKey,
+            isZip: true,
+            badgeText: z.name || regionKey,
+            subtitle: `${data.property_type || "Single Family Residential"} · 学区 / ZIP 细粒度监控`,
+            windowNote: "3 个月滚动窗口 (ZIP 细粒度)",
+            status: z.status || {},
+            latest: {
+              ...zLatest,
+              mortgage_date: countyLatest.mortgage_date,
+              kpis: {
+                ...(zLatest.kpis || {}),
+                mortgage_30y: countyKpis.mortgage_30y || {},
+              },
+            },
+            housing_history: Array.isArray(z.housing_history) ? z.housing_history : [],
+            mortgage_history: Array.isArray(data.mortgage_history) ? data.mortgage_history : [],
+          };
+        }
+
+        return {
+          key: "county",
+          isZip: false,
+          badgeText: data.region || "Williamson County, TX",
+          subtitle: `${data.property_type || "Single Family Residential"} · ${(data.query_meta && data.query_meta.kind === "school_district") ? "学区所含 ZIP 聚合宏观走势" : "独栋屋市场宏观拐点监控"}`,
+          windowNote: (data.query_meta && data.query_meta.window_note) || "单月数据 (County 宏观)",
+          status: data.status || {},
+          latest: countyLatest,
+          housing_history: Array.isArray(data.housing_history) ? data.housing_history : [],
+          mortgage_history: Array.isArray(data.mortgage_history) ? data.mortgage_history : [],
+        };
+      }
+
+      function populateRegionSelect(data) {
+        const select = document.getElementById("region-select");
+        if (!select) return;
+        select.innerHTML = "";
+
+        const thresholds = getEffectiveThresholds(data);
+        const globalRate = data.latest && data.latest.kpis ? data.latest.kpis.mortgage_30y : {};
+        const isDistrict = Boolean(data.query_meta && data.query_meta.kind === "school_district");
+        const countyStatus = evaluateStatusClient((data.latest && data.latest.kpis) || {}, thresholds);
+        const countyOpt = document.createElement("option");
+        countyOpt.value = "county";
+        countyOpt.textContent = `${countyStatus.emoji || "🟢"} ${data.region || "Williamson County, TX"} (${isDistrict ? "学区聚合" : "主视图"})`;
+        select.appendChild(countyOpt);
+
+        const zipMap = data.zip_codes && typeof data.zip_codes === "object" ? data.zip_codes : {};
+        Object.keys(zipMap).forEach((zc) => {
+          const z = zipMap[zc];
+          const zKpis = { ...((z.latest && z.latest.kpis) || {}), mortgage_30y: globalRate };
+          const zStatus = evaluateStatusClient(zKpis, thresholds);
+          const opt = document.createElement("option");
+          opt.value = zc;
+          opt.textContent = `${zStatus.emoji || "•"} ${z.code || zc} · ${z.label || ""}`;
+          select.appendChild(opt);
+        });
+
+        if (activeRegion !== "county" && !zipMap[activeRegion]) {
+          activeRegion = "county";
+        }
+        select.value = activeRegion;
+      }
+
+      function renderZipComparisonTable(data) {
+        const section = document.getElementById("zip-comparison-section");
+        const tbody = document.getElementById("zip-comparison-tbody");
+        if (!section || !tbody) return;
+
+        const zipMap = data.zip_codes && typeof data.zip_codes === "object" ? data.zip_codes : {};
+        const zipKeys = Object.keys(zipMap);
+        if (zipKeys.length === 0) {
+          section.classList.add("hidden");
+          return;
+        }
+        section.classList.remove("hidden");
+
+        const thresholds = getEffectiveThresholds(data);
+        const globalRate = data.latest && data.latest.kpis ? data.latest.kpis.mortgage_30y : {};
+
+        const rows = [
+          {
+            key: "county",
+            name: `${data.region || "Williamson County, TX"} (${data.query_meta && data.query_meta.kind === "school_district" ? "学区聚合" : "全县"})`,
+            status: evaluateStatusClient((data.latest && data.latest.kpis) || {}, thresholds),
+            latest: data.latest || {},
+            isCounty: true,
+          },
+          ...zipKeys.map((zc) => ({
+            key: zc,
+            name: zipMap[zc].name || zc,
+            status: evaluateStatusClient(
+              { ...((zipMap[zc].latest && zipMap[zc].latest.kpis) || {}), mortgage_30y: globalRate },
+              thresholds
+            ),
+            latest: zipMap[zc].latest || {},
+            isCounty: false,
+          })),
+        ];
+
+        tbody.innerHTML = "";
+        rows.forEach((row) => {
+          const kpis = row.latest.kpis || {};
+          const moiVal = kpis.months_of_supply ? kpis.months_of_supply.value : null;
+          const domVal = kpis.median_dom ? kpis.median_dom.value : null;
+          const p2aVal = kpis.pending_to_active_ratio ? kpis.pending_to_active_ratio.value : null;
+          const beVal = kpis.break_even_years ? kpis.break_even_years.value : null;
+          const priceVal = kpis.median_sale_price ? kpis.median_sale_price.value : null;
+          const priceYoy = kpis.median_sale_price ? kpis.median_sale_price.yoy_pct : null;
+
+          const tr = document.createElement("tr");
+          const isSelected = row.key === activeRegion;
+          tr.className = [
+            "cursor-pointer transition",
+            isSelected
+              ? "bg-indigo-50/70 font-medium"
+              : row.isCounty
+                ? "bg-slate-50/70 hover:bg-slate-100/80"
+                : "hover:bg-slate-50",
+          ].join(" ");
+
+          const periodText = row.latest.housing_period_end
+            ? `${row.latest.housing_period.slice(0, 7)} ~ ${row.latest.housing_period_end.slice(0, 7)}`
+            : (row.latest.housing_period ? row.latest.housing_period.slice(0, 7) : "--");
+
+          const moiClass =
+            isNum(moiVal) && moiVal < thresholds.months_of_supply_below
+              ? "text-rose-600 font-semibold"
+              : "text-slate-800";
+          const domClass =
+            isNum(domVal) && domVal < thresholds.median_dom_below
+              ? "text-amber-700 font-semibold"
+              : "text-slate-800";
+          const p2aClass =
+            isNum(p2aVal) && p2aVal > thresholds.pending_to_active_above
+              ? "text-amber-700 font-semibold"
+              : "text-slate-700";
+          const beClass =
+            isNum(beVal) && beVal < thresholds.break_even_years_below
+              ? "text-rose-600 font-semibold"
+              : "text-slate-700";
+          const yoyClass =
+            isNum(priceYoy)
+              ? priceYoy > 0
+                ? "text-rose-600"
+                : priceYoy < 0
+                  ? "text-emerald-600"
+                  : "text-slate-600"
+              : "text-slate-500";
+
+          const cells = [
+            { text: row.name, cls: `py-2.5 pr-4 whitespace-nowrap ${isSelected ? "text-indigo-700 font-semibold" : "text-slate-900"}` },
+            { text: `${row.status.emoji || "•"} ${row.status.label || "--"}`, cls: "py-2.5 px-3 whitespace-nowrap text-xs text-slate-700" },
+            { text: fmtNumber(moiVal, 1), cls: `py-2.5 px-3 text-right whitespace-nowrap ${moiClass}` },
+            { text: fmtNumber(domVal, 0), cls: `py-2.5 px-3 text-right whitespace-nowrap ${domClass}` },
+            { text: isNum(p2aVal) ? `${p2aVal.toFixed(1)}%` : "N/A", cls: `py-2.5 px-3 text-right whitespace-nowrap ${p2aClass}` },
+            { text: isNum(beVal) ? beVal.toFixed(1) : ">30", cls: `py-2.5 px-3 text-right whitespace-nowrap ${beClass}` },
+            { text: fmtNumber(priceVal, 0, "$"), cls: "py-2.5 px-3 text-right whitespace-nowrap text-slate-900 font-medium" },
+            { text: isNum(priceYoy) ? `${priceYoy > 0 ? "+" : ""}${priceYoy.toFixed(1)}%` : "N/A", cls: `py-2.5 px-3 text-right whitespace-nowrap ${yoyClass}` },
+            { text: periodText, cls: "py-2.5 pl-3 text-right whitespace-nowrap text-xs text-slate-500" },
+          ];
+
+          cells.forEach((cell) => {
+            const td = document.createElement("td");
+            td.className = cell.cls;
+            td.textContent = cell.text;
+            tr.appendChild(td);
+          });
+
+          tr.addEventListener("click", () => {
+            selectRegion(row.key);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+
+      function selectRegion(regionKey) {
+        activeRegion = regionKey;
+        const select = document.getElementById("region-select");
+        if (select) select.value = regionKey;
+        if (dashboardData) {
+          renderView(dashboardData);
+        }
+      }
+
+      function renderView(data) {
+        populateRegionSelect(data);
+        const view = getActiveView(data, activeRegion);
+        renderStatusAndKpis(data, view);
+        renderCharts(data, view);
+        renderZipComparisonTable(data);
+        renderListingsSection();
+      }
+
+      function renderListingsSection() {
+        const section = document.getElementById("listings-section");
+        const tbody = document.getElementById("listings-tbody");
+        const criteriaEl = document.getElementById("listings-criteria");
+        const summaryEl = document.getElementById("listings-summary");
+        const noticeEl = document.getElementById("listings-notice");
+        if (!section || !tbody) return;
+        if (!listingsData && !isLiveMode) return;
+
+        section.classList.remove("hidden");
+        if (!listingsData) {
+          criteriaEl.textContent = "在上方设置筛选条件后点击「查询在售房源」";
+          summaryEl.textContent = "待查询";
+          tbody.innerHTML = "";
+          if (noticeEl) noticeEl.classList.add("hidden");
+          return;
+        }
+
+        if (noticeEl) {
+          if (listingsData.available === false && listingsData.message) {
+            noticeEl.textContent = listingsData.message;
+            noticeEl.classList.remove("hidden");
+          } else {
+            noticeEl.classList.add("hidden");
+          }
+        }
+        const criteria = listingsData.criteria || {};
+        const specParts = [
+          `${criteria.beds_min || 3}+ Beds`,
+          `${fmtNumber(criteria.sqft_min || 2000, 0)}+ Sqft`,
+          `${fmtNumber(criteria.price_min || 480000, 0, "$")} - ${fmtNumber(criteria.price_max || 600000, 0, "$")}`,
+        ];
+        if (criteria.year_built_min) {
+          specParts.push(`建年 ≥ ${criteria.year_built_min}`);
+        }
+        criteriaEl.textContent = `筛选条件：${specParts.join(" · ")}`;
+
+        const allItems = Array.isArray(listingsData.listings) ? listingsData.listings : [];
+        const regionItems = activeRegion !== "county"
+          ? allItems.filter((item) => item.zip_code === activeRegion)
+          : allItems;
+        const filtered = regionItems.filter((item) => {
+          if (activeListingFilter === "new") return Boolean(item.is_new);
+          if (activeListingFilter === "drop") return Boolean(item.is_price_drop);
+          return true;
+        });
+
+        const newCnt = regionItems.filter((x) => x.is_new).length;
+        const dropCnt = regionItems.filter((x) => x.is_price_drop).length;
+        const scopeLabel = activeRegion !== "county" ? `ZIP ${activeRegion}` : "全部学区 ZIP";
+        summaryEl.textContent = `${scopeLabel}：匹配 ${regionItems.length} 套 · 新盘 ${newCnt} 套 · 降价 ${dropCnt} 套`;
+
+        tbody.innerHTML = "";
+        if (filtered.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 6;
+          td.className = "py-6 text-center text-sm text-slate-400";
+          td.textContent = "当前筛选条件下暂无符合的房源。";
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-slate-50 transition";
+
+          // Badge
+          const tdBadge = document.createElement("td");
+          tdBadge.className = "py-2.5 pr-3 whitespace-nowrap";
+          const span = document.createElement("span");
+          if (item.is_price_drop && isNum(item.price_drop_amount)) {
+            span.className = "inline-flex items-center rounded-full bg-rose-100 text-rose-700 px-2 py-0.5 text-xs font-semibold";
+            span.textContent = `降价 -$${item.price_drop_amount.toLocaleString("en-US")}`;
+          } else if (item.is_new) {
+            span.className = "inline-flex items-center rounded-full bg-emerald-100 text-emerald-700 px-2 py-0.5 text-xs font-semibold";
+            span.textContent = "新盘";
+          } else {
+            span.className = "inline-flex items-center rounded-full bg-slate-100 text-slate-600 px-2 py-0.5 text-xs font-medium";
+            span.textContent = "在售";
+          }
+          tdBadge.appendChild(span);
+          tr.appendChild(tdBadge);
+
+          // Address + ZIP
+          const tdAddr = document.createElement("td");
+          tdAddr.className = "py-2.5 px-3";
+          if (item.property_url) {
+            const a = document.createElement("a");
+            a.href = item.property_url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.className = "font-medium text-indigo-600 hover:underline";
+            a.textContent = item.address || "查看房源";
+            tdAddr.appendChild(a);
+          } else {
+            const addrSpan = document.createElement("span");
+            addrSpan.className = "font-medium text-slate-900";
+            addrSpan.textContent = item.address || "N/A";
+            tdAddr.appendChild(addrSpan);
+          }
+          const sub = document.createElement("div");
+          sub.className = "text-xs text-slate-500";
+          sub.textContent = `${item.zip_code || ""}${item.neighborhood ? ` · ${item.neighborhood}` : ""}`;
+          tdAddr.appendChild(sub);
+          tr.appendChild(tdAddr);
+
+          // Price
+          const tdPrice = document.createElement("td");
+          tdPrice.className = "py-2.5 px-3 text-right whitespace-nowrap font-semibold text-slate-900";
+          tdPrice.textContent = fmtNumber(item.list_price, 0, "$");
+          tr.appendChild(tdPrice);
+
+          // Price/sqft
+          const tdPpsf = document.createElement("td");
+          tdPpsf.className = "py-2.5 px-3 text-right whitespace-nowrap text-slate-600 text-xs";
+          tdPpsf.textContent = isNum(item.price_per_sqft) ? `$${item.price_per_sqft}/sf` : "N/A";
+          tr.appendChild(tdPpsf);
+
+          // Specs
+          const tdSpecs = document.createElement("td");
+          tdSpecs.className = "py-2.5 px-3 whitespace-nowrap text-slate-700 text-xs";
+          const bathsText = isNum(item.baths) ? `${item.baths}ba` : "--";
+          const yearText = isNum(item.year_built) ? ` · ${item.year_built}年` : "";
+          tdSpecs.textContent = `${item.beds ?? "--"}bd / ${bathsText} / ${fmtNumber(item.sqft, 0)} sf${yearText}`;
+          tr.appendChild(tdSpecs);
+
+          // DOM
+          const tdDom = document.createElement("td");
+          tdDom.className = "py-2.5 pl-3 text-right whitespace-nowrap text-slate-700";
+          tdDom.textContent = isNum(item.days_on_mls) ? `${item.days_on_mls} 天` : "N/A";
+          tr.appendChild(tdDom);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderStatusAndKpis(data, view) {
+        const thresholds = getEffectiveThresholds(data);
+        const latest = view.latest || {};
+        const kpis = latest.kpis || {};
+        const status = evaluateStatusClient(kpis, thresholds);
+
+        document.getElementById("meta-subtitle").textContent = view.subtitle;
+        document.getElementById("meta-updated").textContent = formatTimestamp(data.last_updated);
+        const windowNoteEl = document.getElementById("meta-window-note");
+        if (windowNoteEl) {
+          windowNoteEl.textContent = view.windowNote;
+          windowNoteEl.className = view.isZip
+            ? "inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700"
+            : "inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600";
+        }
+        const housingRange = latest.housing_period_end
+          ? `${latest.housing_period} ~ ${latest.housing_period_end}`
+          : (latest.housing_period || "--");
+        document.getElementById("meta-housing-period").textContent = latest.housing_source_updated
+          ? `${housingRange} (Redfin 更新: ${latest.housing_source_updated})`
+          : housingRange;
+        document.getElementById("meta-mortgage-date").textContent = latest.mortgage_date || "--";
+
+        // Status banner styling
+        const banner = document.getElementById("status-banner");
+        const badge = document.getElementById("status-badge");
+        banner.className = "rounded-2xl border p-4 sm:p-5 shadow-sm";
+        badge.className = "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold shrink-0 self-start";
+
+        if (status.level === "red") {
+          banner.classList.add("bg-rose-50", "border-rose-200");
+          badge.classList.add("bg-rose-600", "text-white");
+        } else if (status.level === "yellow") {
+          banner.classList.add("bg-amber-50", "border-amber-200");
+          badge.classList.add("bg-amber-500", "text-white");
+        } else {
+          banner.classList.add("bg-emerald-50", "border-emerald-200");
+          badge.classList.add("bg-emerald-600", "text-white");
+        }
+
+        document.getElementById("status-emoji").textContent = status.emoji || "🟢";
+        document.getElementById("status-label").textContent = status.label || "状态正常";
+        document.getElementById("status-summary").textContent = status.summary || "";
+
+        const alertsEl = document.getElementById("status-alerts");
+        alertsEl.innerHTML = "";
+        const alerts = Array.isArray(status.alerts) ? status.alerts : [];
+        if (alerts.length > 0) {
+          alertsEl.classList.remove("hidden");
+          alerts.forEach((item) => {
+            const li = document.createElement("li");
+            li.textContent = `${item.emoji || "•"} ${item.label}: ${item.detail} — ${item.guidance}`;
+            alertsEl.appendChild(li);
+          });
+        } else {
+          alertsEl.classList.remove("hidden");
+          const li = document.createElement("li");
+          li.className = "text-emerald-800/80";
+          li.textContent =
+            `当前阈值：MOI < ${thresholds.months_of_supply_below.toFixed(1)} 月 | ` +
+            `Median DOM < ${Math.round(thresholds.median_dom_below)} 天 | ` +
+            `30Y 利率 < ${thresholds.mortgage_30y_below.toFixed(1)}% | ` +
+            `盈亏平衡 < ${thresholds.break_even_years_below.toFixed(1)} 年 | ` +
+            `吸收速度 > ${Math.round(thresholds.pending_to_active_above)}%（均未触发）`;
+          alertsEl.appendChild(li);
+        }
+
+        // Core KPI 1: MOI
+        const moi = kpis.months_of_supply || {};
+        document.getElementById("kpi-moi-value").textContent = fmtNumber(moi.value, 1);
+        setThresholdBadge(
+          document.getElementById("badge-moi"),
+          moi.value,
+          thresholds.months_of_supply_below,
+          `预警 < ${thresholds.months_of_supply_below.toFixed(1)}月`,
+          "red"
+        );
+        const moiMom = document.getElementById("kpi-moi-mom");
+        const moiYoy = document.getElementById("kpi-moi-yoy");
+        moiMom.textContent = fmtDelta(moi.mom_diff, moi.mom_pct, { decimals: 1, unit: "月" });
+        moiYoy.textContent = fmtDelta(moi.yoy_diff, moi.yoy_pct, { decimals: 1, unit: "月" });
+        // Higher MOI favors buyers (invert risk color)
+        setDeltaClass(moiMom, moi.mom_diff, true);
+        setDeltaClass(moiYoy, moi.yoy_diff, true);
+
+        // Core KPI 2: Pending Sales
+        const pending = kpis.pending_sales || {};
+        document.getElementById("kpi-pending-value").textContent = fmtNumber(pending.value, 0);
+        const pMom = document.getElementById("kpi-pending-mom");
+        const pYoy = document.getElementById("kpi-pending-yoy");
+        pMom.textContent = fmtDelta(pending.mom_diff, pending.mom_pct, { decimals: 0 });
+        pYoy.textContent = fmtDelta(pending.yoy_diff, pending.yoy_pct, { decimals: 0 });
+        setDeltaClass(pMom, pending.mom_diff, false);
+        setDeltaClass(pYoy, pending.yoy_diff, false);
+
+        // Core KPI 3: Median DOM
+        const dom = kpis.median_dom || {};
+        document.getElementById("kpi-dom-value").textContent = fmtNumber(dom.value, 0);
+        setThresholdBadge(
+          document.getElementById("badge-dom"),
+          dom.value,
+          thresholds.median_dom_below,
+          `预警 < ${Math.round(thresholds.median_dom_below)}天`,
+          "yellow"
+        );
+        const domMom = document.getElementById("kpi-dom-mom");
+        const domYoy = document.getElementById("kpi-dom-yoy");
+        domMom.textContent = fmtDelta(dom.mom_diff, dom.mom_pct, { decimals: 0, unit: "天" });
+        domYoy.textContent = fmtDelta(dom.yoy_diff, dom.yoy_pct, { decimals: 0, unit: "天" });
+        // Longer DOM favors buyers (invert risk color)
+        setDeltaClass(domMom, dom.mom_diff, true);
+        setDeltaClass(domYoy, dom.yoy_diff, true);
+
+        // Core KPI 4: 30Y Mortgage Rate
+        const rate = kpis.mortgage_30y || {};
+        document.getElementById("kpi-rate-value").textContent = fmtNumber(rate.value, 2);
+        setThresholdBadge(
+          document.getElementById("badge-rate"),
+          rate.value,
+          thresholds.mortgage_30y_below,
+          `拐点 < ${thresholds.mortgage_30y_below.toFixed(1)}%`,
+          "yellow"
+        );
+        const rWow = document.getElementById("kpi-rate-wow");
+        const rYoy = document.getElementById("kpi-rate-yoy");
+        rWow.textContent = fmtDelta(rate.wow_diff, null, { decimals: 2, unit: " pct", showPct: false });
+        rYoy.textContent = fmtDelta(rate.yoy_diff, null, { decimals: 2, unit: " pct", showPct: false });
+        setDeltaClass(rWow, rate.wow_diff, false);
+        setDeltaClass(rYoy, rate.yoy_diff, false);
+
+        // Core KPI 5: Dynamic Break-Even Years
+        const be = kpis.break_even_years || {};
+        const beValueEl = document.getElementById("kpi-breakeven-value");
+        const beUnitEl = document.getElementById("kpi-breakeven-unit");
+        const beSentenceEl = document.getElementById("kpi-breakeven-sentence");
+        const beCostsEl = document.getElementById("kpi-breakeven-costs");
+        if (isNum(be.value)) {
+          beValueEl.textContent = fmtNumber(be.value, 1);
+          beUnitEl.textContent = "年";
+          beSentenceEl.textContent = `按本周利率 (${fmtNumber(rate.value, 2)}%) 和中位价，买房需要住满 ${be.value.toFixed(1)} 年才比租房划算。`;
+        } else {
+          beValueEl.textContent = ">30";
+          beUnitEl.textContent = "年";
+          beSentenceEl.textContent = "按本周利率和房价，30 年内买房难以跑赢租房（偏租房占优）。";
+        }
+        if (isNum(be.monthly_own_cost) && isNum(be.monthly_rent)) {
+          beCostsEl.textContent = `持有 ≈ ${fmtNumber(be.monthly_own_cost, 0, "$")}/月 vs 预估月租 ${fmtNumber(be.monthly_rent, 0, "$")}/月`;
+        } else {
+          beCostsEl.textContent = "";
+        }
+        setThresholdBadge(
+          document.getElementById("badge-breakeven"),
+          be.value,
+          thresholds.break_even_years_below,
+          `出手 < ${thresholds.break_even_years_below.toFixed(1)}年`,
+          "red"
+        );
+        const beMom = document.getElementById("kpi-breakeven-mom");
+        const beYoy = document.getElementById("kpi-breakeven-yoy");
+        beMom.textContent = fmtDelta(be.mom_diff, null, { decimals: 1, unit: "年", showPct: false });
+        beYoy.textContent = fmtDelta(be.yoy_diff, null, { decimals: 1, unit: "年", showPct: false });
+        // Shorter break-even favors buying (lower = hotter buy signal)
+        setDeltaClass(beMom, be.mom_diff, true);
+        setDeltaClass(beYoy, be.yoy_diff, true);
+
+        // Core KPI 6: Pending-to-Active Absorption Ratio
+        const abs = kpis.pending_to_active_ratio || {};
+        document.getElementById("kpi-absorption-value").textContent = fmtNumber(abs.value, 1);
+        const absBadge = document.getElementById("badge-absorption");
+        absBadge.textContent = `预警 > ${Math.round(thresholds.pending_to_active_above)}%`;
+        absBadge.className = "text-[11px] font-medium px-2 py-0.5 rounded-full";
+        if (isNum(abs.value) && abs.value > thresholds.pending_to_active_above) {
+          absBadge.classList.add("bg-amber-100", "text-amber-800");
+        } else {
+          absBadge.classList.add("bg-emerald-50", "text-emerald-700");
+        }
+        const absMom = document.getElementById("kpi-absorption-mom");
+        const absYoy = document.getElementById("kpi-absorption-yoy");
+        absMom.textContent = fmtDelta(abs.mom_diff, null, { decimals: 1, unit: " pct", showPct: false });
+        absYoy.textContent = fmtDelta(abs.yoy_diff, null, { decimals: 1, unit: " pct", showPct: false });
+        setDeltaClass(absMom, abs.mom_diff, false);
+        setDeltaClass(absYoy, abs.yoy_diff, false);
+
+        // Auxiliary metrics
+        const inv = kpis.inventory || {};
+        document.getElementById("aux-inventory-value").textContent = fmtNumber(inv.value, 0, "", " 套");
+        document.getElementById("aux-inventory-delta").textContent =
+          `YoY ${fmtDelta(inv.yoy_diff, inv.yoy_pct, { decimals: 0 })}`;
+
+        const act = kpis.active_listings || {};
+        document.getElementById("aux-active-value").textContent = fmtNumber(act.value, 0, "", " 套");
+        document.getElementById("aux-active-delta").textContent =
+          `YoY ${fmtDelta(act.yoy_diff, act.yoy_pct, { decimals: 0 })}`;
+
+        const price = kpis.median_sale_price || {};
+        document.getElementById("aux-price-value").textContent = fmtNumber(price.value, 0, "$");
+        document.getElementById("aux-price-delta").textContent =
+          `YoY ${fmtDelta(price.yoy_diff, price.yoy_pct, { decimals: 0, prefix: "$" })}`;
+
+        const sold = kpis.homes_sold || {};
+        document.getElementById("aux-sold-value").textContent = fmtNumber(sold.value, 0, "", " 套");
+        document.getElementById("aux-sold-delta").textContent =
+          `YoY ${fmtDelta(sold.yoy_diff, sold.yoy_pct, { decimals: 0 })}`;
+      }
+
+      function sliceHousingHistory(history, range) {
+        if (!Array.isArray(history)) return [];
+        if (range === "all") return history;
+        const months = Number(range);
+        if (!Number.isFinite(months) || months <= 0) return history;
+        return history.slice(-months);
+      }
+
+      function sliceMortgageHistory(history, range) {
+        if (!Array.isArray(history) || history.length === 0) return [];
+        if (range === "all") return history;
+        const months = Number(range);
+        if (!Number.isFinite(months) || months <= 0) return history;
+        const lastDateStr = history[history.length - 1].date;
+        const cutoff = new Date(lastDateStr);
+        cutoff.setMonth(cutoff.getMonth() - months);
+        return history.filter((item) => new Date(item.date) >= cutoff);
+      }
+
+      function destroyChart(id) {
+        if (chartInstances[id]) {
+          chartInstances[id].destroy();
+          delete chartInstances[id];
+        }
+      }
+
+      function makeThresholdAnnotation(yValue, color, labelText, yScaleID = "y") {
+        if (!HAS_ANNOTATION || !isNum(yValue)) return undefined;
+        return {
+          annotations: {
+            thresholdLine: {
+              type: "line",
+              yScaleID,
+              yMin: yValue,
+              yMax: yValue,
+              borderColor: color,
+              borderWidth: 1.75,
+              borderDash: [6, 5],
+              label: {
+                display: true,
+                content: labelText,
+                position: "end",
+                backgroundColor: color,
+                color: "#ffffff",
+                font: { size: 11, weight: "600" },
+                padding: { top: 3, bottom: 3, left: 6, right: 6 },
+                borderRadius: 4,
+              },
+            },
+          },
+        };
+      }
+
+      const commonGridColor = "rgba(148, 163, 184, 0.2)";
+      const commonTickColor = "#64748b";
+
+      function renderCharts(data, view) {
+        const thresholds = getEffectiveThresholds(data);
+        const housing = sliceHousingHistory(view.housing_history || [], activeRange);
+        const mortgage = sliceMortgageHistory(view.mortgage_history || [], activeRange);
+        const hLabels = housing.map((d) => formatMonthLabel(d.period_begin));
+        const mLabels = mortgage.map((d) => d.date);
+
+        // Chart 1: MOI
+        destroyChart("chart-moi");
+        const moiValues = housing.map((d) => d.months_of_supply);
+        const moiMin = Math.max(0, Math.floor(Math.min(...moiValues.filter(isNum), thresholds.months_of_supply_below) - 0.5));
+        const moiMax = Math.ceil(Math.max(...moiValues.filter(isNum), thresholds.months_of_supply_below) + 0.8);
+
+        chartInstances["chart-moi"] = new Chart(document.getElementById("chart-moi"), {
+          type: "line",
+          data: {
+            labels: hLabels,
+            datasets: [
+              {
+                label: "待售库存月数 (MOI)",
+                data: moiValues,
+                borderColor: "#4f46e5",
+                backgroundColor: "rgba(79, 70, 229, 0.12)",
+                borderWidth: 2.5,
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                fill: true,
+                tension: 0.25,
+                spanGaps: true,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { display: true, position: "top", labels: { boxWidth: 12, color: "#334155" } },
+              annotation: makeThresholdAnnotation(
+                thresholds.months_of_supply_below,
+                "#e11d48",
+                `预警线 ${thresholds.months_of_supply_below.toFixed(1)} 个月`
+              ),
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtNumber(ctx.parsed.y, 1)} 个月`,
+                },
+              },
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: commonTickColor, maxRotation: 45, autoSkip: true } },
+              y: {
+                min: moiMin,
+                max: moiMax,
+                grid: { color: commonGridColor },
+                ticks: { color: commonTickColor, callback: (v) => `${v}月` },
+              },
+            },
+          },
+        });
+
+        // Chart 2: Supply vs Demand
+        destroyChart("chart-supply-demand");
+        chartInstances["chart-supply-demand"] = new Chart(
+          document.getElementById("chart-supply-demand"),
+          {
+            type: "line",
+            data: {
+              labels: hLabels,
+              datasets: [
+                {
+                  label: "活跃挂牌 (Active Listings)",
+                  data: housing.map((d) => d.active_listings),
+                  borderColor: "#0284c7",
+                  backgroundColor: "rgba(2, 132, 199, 0.08)",
+                  borderWidth: 2.25,
+                  pointRadius: 2.5,
+                  pointHoverRadius: 5,
+                  tension: 0.25,
+                  spanGaps: true,
+                },
+                {
+                  label: "月末库存 (Inventory)",
+                  data: housing.map((d) => d.inventory),
+                  borderColor: "#64748b",
+                  borderDash: [4, 4],
+                  borderWidth: 1.75,
+                  pointRadius: 0,
+                  pointHoverRadius: 4,
+                  tension: 0.25,
+                  spanGaps: true,
+                },
+                {
+                  label: "待成交合同 (Pending)",
+                  data: housing.map((d) => d.pending_sales),
+                  borderColor: "#059669",
+                  backgroundColor: "rgba(5, 150, 105, 0.12)",
+                  borderWidth: 2.5,
+                  pointRadius: 2.5,
+                  pointHoverRadius: 5,
+                  fill: true,
+                  tension: 0.25,
+                  spanGaps: true,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: "index", intersect: false },
+              plugins: {
+                legend: { display: true, position: "top", labels: { boxWidth: 12, color: "#334155" } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => `${ctx.dataset.label}: ${fmtNumber(ctx.parsed.y, 0)} 套`,
+                  },
+                },
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: commonTickColor, maxRotation: 45, autoSkip: true } },
+                y: {
+                  beginAtZero: true,
+                  grid: { color: commonGridColor },
+                  ticks: { color: commonTickColor, callback: (v) => v.toLocaleString("en-US") },
+                },
+              },
+            },
+          }
+        );
+
+        // Chart 3: Median DOM & Median Sale Price (Dual Axis)
+        destroyChart("chart-dom-price");
+        const domValues = housing.map((d) => d.median_dom);
+        const domMin = Math.max(0, Math.floor(Math.min(...domValues.filter(isNum), thresholds.median_dom_below) - 10));
+        const domMax = Math.ceil(Math.max(...domValues.filter(isNum), thresholds.median_dom_below) + 15);
+
+        chartInstances["chart-dom-price"] = new Chart(
+          document.getElementById("chart-dom-price"),
+          {
+            type: "line",
+            data: {
+              labels: hLabels,
+              datasets: [
+                {
+                  label: "Median DOM (天)",
+                  data: domValues,
+                  yAxisID: "y",
+                  borderColor: "#d97706",
+                  backgroundColor: "rgba(217, 119, 6, 0.1)",
+                  borderWidth: 2.5,
+                  pointRadius: 2.5,
+                  pointHoverRadius: 5,
+                  tension: 0.25,
+                  spanGaps: true,
+                },
+                {
+                  label: "中位成交价 ($)",
+                  data: housing.map((d) => d.median_sale_price),
+                  yAxisID: "y1",
+                  borderColor: "#0f172a",
+                  backgroundColor: "rgba(15, 23, 42, 0.06)",
+                  borderWidth: 2,
+                  pointRadius: 2.5,
+                  pointHoverRadius: 5,
+                  tension: 0.25,
+                  spanGaps: true,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: "index", intersect: false },
+              plugins: {
+                legend: { display: true, position: "top", labels: { boxWidth: 12, color: "#334155" } },
+                annotation: makeThresholdAnnotation(
+                  thresholds.median_dom_below,
+                  "#d97706",
+                  `去化线 ${Math.round(thresholds.median_dom_below)} 天`,
+                  "y"
+                ),
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      if (ctx.dataset.yAxisID === "y1") {
+                        return `${ctx.dataset.label}: ${fmtNumber(ctx.parsed.y, 0, "$")}`;
+                      }
+                      return `${ctx.dataset.label}: ${fmtNumber(ctx.parsed.y, 0)} 天`;
+                    },
+                  },
+                },
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: commonTickColor, maxRotation: 45, autoSkip: true } },
+                y: {
+                  type: "linear",
+                  position: "left",
+                  min: domMin,
+                  max: domMax,
+                  grid: { color: commonGridColor },
+                  ticks: { color: "#b45309", callback: (v) => `${v}天` },
+                },
+                y1: {
+                  type: "linear",
+                  position: "right",
+                  grid: { drawOnChartArea: false },
+                  ticks: {
+                    color: "#0f172a",
+                    callback: (v) => `$${Math.round(v / 1000)}k`,
+                  },
+                },
+              },
+            },
+          }
+        );
+
+        // Chart 4: 30Y Fixed Mortgage Rate
+        destroyChart("chart-rate");
+        const rateValues = mortgage.map((d) => d.rate);
+        const rateMin = Number((Math.min(...rateValues.filter(isNum), thresholds.mortgage_30y_below) - 0.3).toFixed(1));
+        const rateMax = Number((Math.max(...rateValues.filter(isNum), thresholds.mortgage_30y_below) + 0.3).toFixed(1));
+
+        chartInstances["chart-rate"] = new Chart(document.getElementById("chart-rate"), {
+          type: "line",
+          data: {
+            labels: mLabels,
+            datasets: [
+              {
+                label: "30 年固定房贷利率 (%)",
+                data: rateValues,
+                borderColor: "#7c3aed",
+                backgroundColor: "rgba(124, 58, 237, 0.1)",
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                fill: true,
+                tension: 0.2,
+                spanGaps: true,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { display: true, position: "top", labels: { boxWidth: 12, color: "#334155" } },
+              annotation: makeThresholdAnnotation(
+                thresholds.mortgage_30y_below,
+                "#eab308",
+                `拐点线 ${thresholds.mortgage_30y_below.toFixed(1)}%`
+              ),
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtNumber(ctx.parsed.y, 2)}%`,
+                },
+              },
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: commonTickColor, maxTicksLimit: 10, maxRotation: 45 },
+              },
+              y: {
+                min: rateMin,
+                max: rateMax,
+                grid: { color: commonGridColor },
+                ticks: { color: commonTickColor, callback: (v) => `${Number(v).toFixed(1)}%` },
+              },
+            },
+          },
+        });
+
+        // Chart 5: Dynamic Break-Even Years
+        destroyChart("chart-breakeven");
+        const beValues = housing.map((d) => isNum(d.break_even_years) ? d.break_even_years : null);
+        const validBe = beValues.filter(isNum);
+        const beMin = Math.max(0, Math.floor(Math.min(...validBe, thresholds.break_even_years_below) - 1));
+        const beMax = Math.ceil(Math.max(...validBe, thresholds.break_even_years_below) + 1.5);
+
+        chartInstances["chart-breakeven"] = new Chart(document.getElementById("chart-breakeven"), {
+          type: "line",
+          data: {
+            labels: hLabels,
+            datasets: [
+              {
+                label: "动态盈亏平衡年限 (年)",
+                data: beValues,
+                borderColor: "#e11d48",
+                backgroundColor: "rgba(225, 29, 72, 0.08)",
+                borderWidth: 2.5,
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                fill: true,
+                tension: 0.25,
+                spanGaps: true,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { display: true, position: "top", labels: { boxWidth: 12, color: "#334155" } },
+              annotation: makeThresholdAnnotation(
+                thresholds.break_even_years_below,
+                "#e11d48",
+                `出手线 ${thresholds.break_even_years_below.toFixed(1)} 年`
+              ),
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => isNum(ctx.parsed.y)
+                    ? `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)} 年`
+                    : `${ctx.dataset.label}: > 30 年`,
+                },
+              },
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: commonTickColor, maxRotation: 45, autoSkip: true } },
+              y: {
+                min: beMin,
+                max: beMax,
+                grid: { color: commonGridColor },
+                ticks: { color: commonTickColor, callback: (v) => `${v}年` },
+              },
+            },
+          },
+        });
+
+        // Chart 6: Pending-to-Active Absorption Ratio
+        destroyChart("chart-absorption");
+        const absValues = housing.map((d) => isNum(d.pending_to_active_ratio) ? d.pending_to_active_ratio : null);
+        const validAbs = absValues.filter(isNum);
+        const absMin = Math.max(0, Math.floor(Math.min(...validAbs, thresholds.pending_to_active_above) - 5));
+        const absMax = Math.ceil(Math.max(...validAbs, thresholds.pending_to_active_above) + 5);
+
+        chartInstances["chart-absorption"] = new Chart(document.getElementById("chart-absorption"), {
+          type: "line",
+          data: {
+            labels: hLabels,
+            datasets: [
+              {
+                label: "市场吸收速度 Pending/Active (%)",
+                data: absValues,
+                borderColor: "#0d9488",
+                backgroundColor: "rgba(13, 148, 136, 0.12)",
+                borderWidth: 2.5,
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                fill: true,
+                tension: 0.25,
+                spanGaps: true,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { display: true, position: "top", labels: { boxWidth: 12, color: "#334155" } },
+              annotation: makeThresholdAnnotation(
+                thresholds.pending_to_active_above,
+                "#d97706",
+                `回暖线 ${Math.round(thresholds.pending_to_active_above)}%`
+              ),
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtNumber(ctx.parsed.y, 1)}%`,
+                },
+              },
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: commonTickColor, maxRotation: 45, autoSkip: true } },
+              y: {
+                min: absMin,
+                max: absMax,
+                grid: { color: commonGridColor },
+                ticks: { color: commonTickColor, callback: (v) => `${v}%` },
+              },
+            },
+          },
+        });
+      }
+
+      function bindRangeButtons() {
+        const buttons = document.querySelectorAll(".range-btn");
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeRange = btn.dataset.range || "24";
+            buttons.forEach((b) => {
+              const isActive = b === btn;
+              b.classList.toggle("bg-indigo-600", isActive);
+              b.classList.toggle("text-white", isActive);
+              b.classList.toggle("shadow-sm", isActive);
+              b.classList.toggle("text-slate-600", !isActive);
+              b.classList.toggle("hover:text-slate-900", !isActive);
+            });
+            if (dashboardData) {
+              renderCharts(dashboardData, getActiveView(dashboardData, activeRegion));
+            }
+          });
+        });
+      }
+
+      function bindRegionSelect() {
+        const select = document.getElementById("region-select");
+        if (!select) return;
+        select.addEventListener("change", () => {
+          selectRegion(select.value || "county");
+        });
+      }
+
+      function bindListingFilterButtons() {
+        const buttons = document.querySelectorAll(".listing-filter-btn");
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeListingFilter = btn.dataset.filter || "all";
+            buttons.forEach((b) => {
+              const isActive = b === btn;
+              b.classList.toggle("bg-white", isActive);
+              b.classList.toggle("text-slate-900", isActive);
+              b.classList.toggle("shadow-sm", isActive);
+              b.classList.toggle("text-slate-600", !isActive);
+              b.classList.toggle("hover:text-slate-900", !isActive);
+            });
+            renderListingsSection();
+          });
+        });
+      }
+
+      async function loadListingsOptional() {
+        try {
+          const resp = await fetch("./data/listings.json", { cache: "no-store" });
+          if (!resp.ok) return;
+          listingsData = await resp.json();
+          renderListingsSection();
+        } catch (_err) {
+          // Optional Phase 4 dataset; ignore if unavailable.
+        }
+      }
+
+      function showError(err) {
+        document.getElementById("dashboard-content").classList.add("hidden");
+        document.getElementById("status-banner").classList.add("hidden");
+        const box = document.getElementById("error-box");
+        box.classList.remove("hidden");
+        document.getElementById("error-message").textContent = err && err.message ? err.message : String(err);
+      }
+
+      function showSearchError(msg) {
+        const box = document.getElementById("search-error");
+        const txt = document.getElementById("search-error-text");
+        if (!box || !txt) return;
+        txt.textContent = msg;
+        box.classList.remove("hidden");
+      }
+
+      function hideSearchError() {
+        const box = document.getElementById("search-error");
+        if (box) box.classList.add("hidden");
+      }
+
+      function hideSuggestions() {
+        const box = document.getElementById("search-suggestions");
+        if (box) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+        }
+      }
+
+      function getCurrentTargetZips() {
+        if (!dashboardData) return [];
+        if (activeRegion !== "county") return [activeRegion];
+        if (dashboardData.query_meta && Array.isArray(dashboardData.query_meta.zips) && dashboardData.query_meta.zips.length > 0) {
+          return dashboardData.query_meta.zips;
+        }
+        if (dashboardData.zip_codes && typeof dashboardData.zip_codes === "object") {
+          return Object.keys(dashboardData.zip_codes);
+        }
+        return [];
+      }
+
+      async function loadRecentChips() {
+        const container = document.getElementById("recent-chips");
+        if (!container) return;
+        try {
+          const resp = await fetch("/api/recent", { cache: "no-store" });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          const items = Array.isArray(data.items) ? data.items : [];
+          container.innerHTML = "";
+          items.forEach((item) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 px-2.5 py-1 text-slate-700 font-medium transition";
+            const prefix = item.kind === "zip" ? "ZIP " : item.kind === "school_district" ? "🏫 " : "📍 ";
+            const display = item.kind === "zip" && String(item.label || "").startsWith("ZIP")
+              ? item.label
+              : `${prefix}${item.label || item.key}`;
+            btn.textContent = display;
+            btn.addEventListener("click", () => {
+              const params = { q: item.kind === "school_district" ? item.label : item.key, kind: item.kind };
+              if (item.kind === "school_district" && String(item.key).includes(":")) {
+                const parts = String(item.key).split(":");
+                params.layer_id = parts[0];
+                params.geoid = parts[1];
+              }
+              runLiveMarketSearch(params);
+            });
+            container.appendChild(btn);
+          });
+        } catch (_err) {
+          // Ignore recent chip load errors
+        }
+      }
+
+      async function runLiveMarketSearch({ q, kind = "auto", geoid = "", layer_id = "" }) {
+        const cleanQ = (q || "").trim();
+        if (!cleanQ && !geoid) return;
+
+        hideSuggestions();
+        hideSearchError();
+        const loading = document.getElementById("search-loading");
+        const submitBtn = document.getElementById("search-submit");
+        if (loading) loading.classList.remove("hidden");
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const url = new URL("/api/market", window.location.origin);
+          url.searchParams.set("q", cleanQ || geoid);
+          url.searchParams.set("kind", kind);
+          if (geoid) url.searchParams.set("geoid", geoid);
+          if (layer_id !== "" && layer_id !== null && layer_id !== undefined) {
+            url.searchParams.set("layer_id", String(layer_id));
+          }
+
+          const resp = await fetch(url.toString(), { cache: "no-store" });
+          const body = await resp.json();
+          if (!resp.ok) {
+            throw new Error(body.detail || `HTTP ${resp.status}`);
+          }
+
+          dashboardData = body;
+          activeRegion = "county";
+          const input = document.getElementById("search-input");
+          if (input && body.region) input.value = body.region;
+          populateRegionSelect(dashboardData);
+          document.getElementById("status-banner").classList.remove("hidden");
+          document.getElementById("dashboard-content").classList.remove("hidden");
+          document.getElementById("error-box").classList.add("hidden");
+          renderView(dashboardData);
+          loadRecentChips();
+        } catch (err) {
+          showSearchError(err && err.message ? err.message : String(err));
+        } finally {
+          if (loading) loading.classList.add("hidden");
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      }
+
+      async function fetchSuggestions(query) {
+        const box = document.getElementById("search-suggestions");
+        if (!box) return;
+        const clean = (query || "").trim();
+        if (clean.length < 2) {
+          hideSuggestions();
+          return;
+        }
+        try {
+          const resp = await fetch(`/api/suggest?q=${encodeURIComponent(clean)}`, { cache: "no-store" });
+          if (!resp.ok) {
+            hideSuggestions();
+            return;
+          }
+          const data = await resp.json();
+          const items = Array.isArray(data.suggestions) ? data.suggestions : [];
+          if (items.length === 0) {
+            hideSuggestions();
+            return;
+          }
+          box.innerHTML = "";
+          items.forEach((item) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "w-full text-left px-4 py-2.5 hover:bg-indigo-50 flex items-center justify-between gap-2 text-sm";
+            const left = document.createElement("span");
+            left.className = "font-medium text-slate-900 truncate";
+            left.textContent = item.label || item.name || item.query;
+            const right = document.createElement("span");
+            right.className = "text-xs text-slate-500 shrink-0";
+            right.textContent = item.district_type || item.kind;
+            btn.appendChild(left);
+            btn.appendChild(right);
+            btn.addEventListener("click", () => {
+              runLiveMarketSearch({
+                q: item.query || item.name || item.label,
+                kind: item.kind || "auto",
+                geoid: item.geoid || "",
+                layer_id: item.layer_id !== undefined ? item.layer_id : "",
+              });
+            });
+            box.appendChild(btn);
+          });
+          box.classList.remove("hidden");
+        } catch (_err) {
+          hideSuggestions();
+        }
+      }
+
+      async function fetchLiveListingsFromForm(event) {
+        if (event) event.preventDefault();
+        const zips = getCurrentTargetZips();
+        if (zips.length === 0) {
+          showSearchError("当前视图没有 ZIP 列表。请先查询具体 ZIP 或学区，再筛选在售房源。");
+          return;
+        }
+        const btn = document.getElementById("fetch-listings-btn");
+        if (btn) btn.disabled = true;
+        hideSearchError();
+        try {
+          const url = new URL("/api/listings", window.location.origin);
+          url.searchParams.set("zips", zips.join(","));
+          url.searchParams.set("beds_min", document.getElementById("filter-beds").value || "3");
+          url.searchParams.set("sqft_min", document.getElementById("filter-sqft").value || "2000");
+          url.searchParams.set("price_min", document.getElementById("filter-price-min").value || "480000");
+          url.searchParams.set("price_max", document.getElementById("filter-price-max").value || "600000");
+          const yr = document.getElementById("filter-year-built").value.trim();
+          if (yr) url.searchParams.set("year_built_min", yr);
+
+          const resp = await fetch(url.toString(), { cache: "no-store" });
+          const body = await resp.json();
+          if (!resp.ok) {
+            throw new Error(body.detail || `HTTP ${resp.status}`);
+          }
+          listingsData = body;
+          renderListingsSection();
+        } catch (err) {
+          showSearchError(err && err.message ? err.message : String(err));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      function bindLiveSearchUI() {
+        const form = document.getElementById("search-form");
+        const input = document.getElementById("search-input");
+        const closeBtn = document.getElementById("search-error-close");
+        const listingForm = document.getElementById("live-listing-controls");
+
+        if (closeBtn) closeBtn.addEventListener("click", hideSearchError);
+        if (listingForm) listingForm.addEventListener("submit", fetchLiveListingsFromForm);
+        if (form && input) {
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            runLiveMarketSearch({ q: input.value });
+          });
+          input.addEventListener("input", () => {
+            if (suggestTimer) clearTimeout(suggestTimer);
+            suggestTimer = setTimeout(() => fetchSuggestions(input.value), 300);
+          });
+          document.addEventListener("click", (e) => {
+            if (!form.contains(e.target)) hideSuggestions();
+          });
+        }
+      }
+
+      async function detectLiveMode() {
+        try {
+          const resp = await fetch("/api/health", { cache: "no-store" });
+          if (!resp.ok) return false;
+          const data = await resp.json();
+          return Boolean(data && data.mode === "live");
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function setThresholdSaveStatus(text, isError = false) {
+        const el = document.getElementById("threshold-save-status");
+        if (!el) return;
+        el.textContent = text;
+        el.className = isError
+          ? "text-[11px] font-medium text-rose-600"
+          : "text-[11px] font-medium text-emerald-600";
+      }
+
+      async function saveThresholdsToBackend(thresholds) {
+        if (!isLiveMode) return;
+        try {
+          const resp = await fetch("/api/thresholds", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(thresholds),
+          });
+          if (!resp.ok) {
+            const body = await resp.json().catch(() => ({}));
+            throw new Error(body.detail || `HTTP ${resp.status}`);
+          }
+        } catch (err) {
+          setThresholdSaveStatus(`已应用，但后端保存失败：${err.message}`, true);
+        }
+      }
+
+      function bindThresholdsPanel() {
+        const toggleBtn = document.getElementById("toggle-thresholds-btn");
+        const form = document.getElementById("thresholds-form");
+        const resetBtn = document.getElementById("reset-thresholds-btn");
+
+        if (toggleBtn && form) {
+          toggleBtn.addEventListener("click", () => {
+            const willHide = !form.classList.contains("hidden");
+            form.classList.toggle("hidden", willHide);
+            toggleBtn.textContent = willHide ? "展开设置" : "收起设置";
+          });
+        }
+
+        if (form) {
+          form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const moi = Number(document.getElementById("input-threshold-moi").value);
+            const dom = Number(document.getElementById("input-threshold-dom").value);
+            const rate = Number(document.getElementById("input-threshold-rate").value);
+            const be = Number(document.getElementById("input-threshold-breakeven").value);
+            const abs = Number(document.getElementById("input-threshold-absorption").value);
+            if (
+              !isNum(moi) || moi <= 0 || moi > 36 ||
+              !isNum(dom) || dom <= 0 || dom > 365 ||
+              !isNum(rate) || rate <= 0 || rate > 20 ||
+              !isNum(be) || be <= 0 || be > 30 ||
+              !isNum(abs) || abs <= 0 || abs > 100
+            ) {
+              setThresholdSaveStatus("请输入有效数值（MOI:0-36, DOM:1-365, 利率:0-20, 盈亏:0-30, 吸收:0-100）", true);
+              return;
+            }
+            customThresholds = {
+              months_of_supply_below: Number(moi.toFixed(2)),
+              median_dom_below: Number(dom.toFixed(1)),
+              mortgage_30y_below: Number(rate.toFixed(2)),
+              break_even_years_below: Number(be.toFixed(1)),
+              pending_to_active_above: Number(abs.toFixed(1)),
+            };
+            try {
+              localStorage.setItem(THRESHOLDS_STORAGE_KEY, JSON.stringify(customThresholds));
+            } catch (_err) {
+              // Ignore storage quota errors
+            }
+            setThresholdSaveStatus("✓ 已应用自定义阈值");
+            if (dashboardData) renderView(dashboardData);
+            await saveThresholdsToBackend(customThresholds);
+          });
+        }
+
+        if (resetBtn) {
+          resetBtn.addEventListener("click", async () => {
+            customThresholds = null;
+            try {
+              localStorage.removeItem(THRESHOLDS_STORAGE_KEY);
+            } catch (_err) {
+              // Ignore storage errors
+            }
+            const nextDefaults = (dashboardData && dashboardData.thresholds)
+              ? { ...DEFAULT_THRESHOLDS, ...dashboardData.thresholds }
+              : { ...DEFAULT_THRESHOLDS };
+            syncThresholdInputs(nextDefaults);
+            setThresholdSaveStatus("已恢复默认阈值");
+            if (isLiveMode) {
+              try {
+                const resp = await fetch("/api/thresholds", { method: "DELETE" });
+                if (resp.ok) {
+                  const body = await resp.json();
+                  syncThresholdInputs({
+                    months_of_supply_below: body.months_of_supply_below,
+                    median_dom_below: body.median_dom_below,
+                    mortgage_30y_below: body.mortgage_30y_below,
+                    break_even_years_below: body.break_even_years_below,
+                    pending_to_active_above: body.pending_to_active_above,
+                  });
+                }
+              } catch (_err) {
+                // Ignore reset network errors
+              }
+            }
+            if (dashboardData) renderView(dashboardData);
+          });
+        }
+      }
+
+      async function loadThresholdsFromBackend() {
+        try {
+          const resp = await fetch("/api/thresholds", { cache: "no-store" });
+          if (!resp.ok) return;
+          const body = await resp.json();
+          if (
+            isNum(body.months_of_supply_below) &&
+            isNum(body.median_dom_below) &&
+            isNum(body.mortgage_30y_below)
+          ) {
+            customThresholds = {
+              months_of_supply_below: body.months_of_supply_below,
+              median_dom_below: body.median_dom_below,
+              mortgage_30y_below: body.mortgage_30y_below,
+              break_even_years_below: isNum(body.break_even_years_below)
+                ? body.break_even_years_below
+                : DEFAULT_THRESHOLDS.break_even_years_below,
+              pending_to_active_above: isNum(body.pending_to_active_above)
+                ? body.pending_to_active_above
+                : DEFAULT_THRESHOLDS.pending_to_active_above,
+            };
+            syncThresholdInputs(customThresholds);
+          }
+        } catch (_err) {
+          // Ignore backend threshold load errors
+        }
+      }
+
+      async function init() {
+        customThresholds = loadStoredThresholds();
+        bindRangeButtons();
+        bindRegionSelect();
+        bindListingFilterButtons();
+        bindLiveSearchUI();
+        bindThresholdsPanel();
+
+        isLiveMode = await detectLiveMode();
+        if (isLiveMode) {
+          document.getElementById("live-search-panel").classList.remove("hidden");
+          document.getElementById("live-listing-controls").classList.remove("hidden");
+          await loadThresholdsFromBackend();
+          loadRecentChips();
+        }
+
+        try {
+          const resp = await fetch("./data/history.json", { cache: "no-store" });
+          if (!resp.ok) {
+            if (isLiveMode) {
+              await runLiveMarketSearch({ q: "Williamson County, TX", kind: "county" });
+              return;
+            }
+            throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+          }
+          dashboardData = await resp.json();
+          syncThresholdInputs(getEffectiveThresholds(dashboardData));
+          document.getElementById("dashboard-content").classList.remove("hidden");
+          renderView(dashboardData);
+          loadListingsOptional();
+        } catch (err) {
+          showError(err);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

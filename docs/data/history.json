@@ -1,0 +1,2484 @@
+{
+  "schema_version": 2,
+  "region": "Williamson County, TX",
+  "property_type": "Single Family Residential",
+  "last_updated": "2026-12-25T05:16:56Z",
+  "thresholds": {
+    "months_of_supply_below": 4.5,
+    "median_dom_below": 55.0,
+    "mortgage_30y_below": 6.0,
+    "break_even_years_below": 5.0,
+    "pending_to_active_above": 30.0
+  },
+  "status": {
+    "level": "green",
+    "emoji": "🟢",
+    "label": "买方占优 / 维持观望",
+    "summary": "库存与周转仍偏向买家，可继续按原计划租房观察或从容议价。",
+    "alerts": []
+  },
+  "latest": {
+    "housing_period": "2026-11-01",
+    "housing_period_end": "2026-11-30",
+    "housing_source_updated": "2026-12-03",
+    "mortgage_date": "2026-12-24",
+    "kpis": {
+      "months_of_supply": {
+        "value": 6.8,
+        "mom_diff": 1.1,
+        "mom_pct": 19.3,
+        "yoy_diff": 0.9,
+        "yoy_pct": 15.3
+      },
+      "pending_sales": {
+        "value": 765,
+        "mom_diff": -16,
+        "mom_pct": -2.0,
+        "yoy_diff": -25,
+        "yoy_pct": -3.2
+      },
+      "median_dom": {
+        "value": 94,
+        "mom_diff": 6,
+        "mom_pct": 6.8,
+        "yoy_diff": 2,
+        "yoy_pct": 2.2
+      },
+      "mortgage_30y": {
+        "value": 7.21,
+        "wow_diff": 0.06,
+        "yoy_diff": 1.03,
+        "prev_date": "2026-12-17",
+        "yoy_date": "2025-12-24"
+      },
+      "inventory": {
+        "value": 3981,
+        "mom_diff": -169,
+        "mom_pct": -4.1,
+        "yoy_diff": -85,
+        "yoy_pct": -2.1
+      },
+      "active_listings": {
+        "value": 4937,
+        "mom_diff": -268,
+        "mom_pct": -5.1,
+        "yoy_diff": -120,
+        "yoy_pct": -2.4
+      },
+      "median_sale_price": {
+        "value": 373791,
+        "mom_diff": -12709,
+        "mom_pct": -3.3,
+        "yoy_diff": -41209,
+        "yoy_pct": -9.9
+      },
+      "homes_sold": {
+        "value": 585,
+        "mom_diff": -165,
+        "mom_pct": -22.0,
+        "yoy_diff": -105,
+        "yoy_pct": -15.2
+      },
+      "pending_to_active_ratio": {
+        "value": 15.5,
+        "mom_diff": 0.5,
+        "mom_pct": 3.3,
+        "yoy_diff": -0.1,
+        "yoy_pct": -0.6
+      },
+      "break_even_years": {
+        "value": 5.8,
+        "mom_diff": -1.0,
+        "mom_pct": -14.7,
+        "yoy_diff": -0.1,
+        "yoy_pct": -1.7,
+        "monthly_rent": 2400,
+        "monthly_own_cost": 3063,
+        "monthly_pi": 2032,
+        "rate_used": 7.21,
+        "price_used": 373791,
+        "baseline_price": 413845
+      }
+    }
+  },
+  "housing_history": [
+    {
+      "period_begin": "2024-12-01",
+      "period_end": "2024-12-31",
+      "months_of_supply": 3.7,
+      "pending_sales": 744,
+      "median_dom": 84,
+      "inventory": 2957,
+      "active_listings": 3958,
+      "median_sale_price": 439900,
+      "homes_sold": 827,
+      "pending_to_active_ratio": 18.8,
+      "break_even_years": 11.2
+    },
+    {
+      "period_begin": "2025-01-01",
+      "period_end": "2025-01-31",
+      "months_of_supply": 5.4,
+      "pending_sales": 772,
+      "median_dom": 90,
+      "inventory": 3112,
+      "active_listings": 3870,
+      "median_sale_price": 410000,
+      "homes_sold": 599,
+      "pending_to_active_ratio": 19.9,
+      "break_even_years": 7.9
+    },
+    {
+      "period_begin": "2025-02-01",
+      "period_end": "2025-02-28",
+      "months_of_supply": 4.8,
+      "pending_sales": 852,
+      "median_dom": 93,
+      "inventory": 3317,
+      "active_listings": 4101,
+      "median_sale_price": 419990,
+      "homes_sold": 639,
+      "pending_to_active_ratio": 20.8,
+      "break_even_years": 8.1
+    },
+    {
+      "period_begin": "2025-03-01",
+      "period_end": "2025-03-31",
+      "months_of_supply": 4.7,
+      "pending_sales": 1058,
+      "median_dom": 71,
+      "inventory": 3703,
+      "active_listings": 4694,
+      "median_sale_price": 420000,
+      "homes_sold": 806,
+      "pending_to_active_ratio": 22.5,
+      "break_even_years": 7.7
+    },
+    {
+      "period_begin": "2025-04-01",
+      "period_end": "2025-04-30",
+      "months_of_supply": 4.9,
+      "pending_sales": 1102,
+      "median_dom": 54,
+      "inventory": 4263,
+      "active_listings": 5324,
+      "median_sale_price": 438500,
+      "homes_sold": 862,
+      "pending_to_active_ratio": 20.7,
+      "break_even_years": 10.7
+    },
+    {
+      "period_begin": "2025-05-01",
+      "period_end": "2025-05-31",
+      "months_of_supply": 4.9,
+      "pending_sales": 1041,
+      "median_dom": 56,
+      "inventory": 4749,
+      "active_listings": 5810,
+      "median_sale_price": 430000,
+      "homes_sold": 998,
+      "pending_to_active_ratio": 17.9,
+      "break_even_years": 10.0
+    },
+    {
+      "period_begin": "2025-06-01",
+      "period_end": "2025-06-30",
+      "months_of_supply": 5.3,
+      "pending_sales": 1001,
+      "median_dom": 63,
+      "inventory": 4810,
+      "active_listings": 5936,
+      "median_sale_price": 430000,
+      "homes_sold": 915,
+      "pending_to_active_ratio": 16.9,
+      "break_even_years": 9.3
+    },
+    {
+      "period_begin": "2025-07-01",
+      "period_end": "2025-07-31",
+      "months_of_supply": 5.9,
+      "pending_sales": 987,
+      "median_dom": 68,
+      "inventory": 4920,
+      "active_listings": 6065,
+      "median_sale_price": 422250,
+      "homes_sold": 855,
+      "pending_to_active_ratio": 16.3,
+      "break_even_years": 8.2
+    },
+    {
+      "period_begin": "2025-08-01",
+      "period_end": "2025-08-31",
+      "months_of_supply": 5.7,
+      "pending_sales": 939,
+      "median_dom": 75,
+      "inventory": 4694,
+      "active_listings": 5884,
+      "median_sale_price": 425000,
+      "homes_sold": 857,
+      "pending_to_active_ratio": 16.0,
+      "break_even_years": 7.8
+    },
+    {
+      "period_begin": "2025-09-01",
+      "period_end": "2025-09-30",
+      "months_of_supply": 5.3,
+      "pending_sales": 881,
+      "median_dom": 90,
+      "inventory": 4453,
+      "active_listings": 5531,
+      "median_sale_price": 412000,
+      "homes_sold": 833,
+      "pending_to_active_ratio": 15.9,
+      "break_even_years": 5.9
+    },
+    {
+      "period_begin": "2025-10-01",
+      "period_end": "2025-10-31",
+      "months_of_supply": 5.9,
+      "pending_sales": 910,
+      "median_dom": 92,
+      "inventory": 4416,
+      "active_listings": 5477,
+      "median_sale_price": 416500,
+      "homes_sold": 778,
+      "pending_to_active_ratio": 16.6,
+      "break_even_years": 5.9
+    },
+    {
+      "period_begin": "2025-11-01",
+      "period_end": "2025-11-30",
+      "months_of_supply": 5.9,
+      "pending_sales": 790,
+      "median_dom": 92,
+      "inventory": 4066,
+      "active_listings": 5057,
+      "median_sale_price": 415000,
+      "homes_sold": 690,
+      "pending_to_active_ratio": 15.6,
+      "break_even_years": 5.9
+    },
+    {
+      "period_begin": "2025-12-01",
+      "period_end": "2025-12-31",
+      "months_of_supply": 4.0,
+      "pending_sales": 697,
+      "median_dom": 119,
+      "inventory": 3547,
+      "active_listings": 4597,
+      "median_sale_price": 415000,
+      "homes_sold": 919,
+      "pending_to_active_ratio": 15.2,
+      "break_even_years": 5.7
+    },
+    {
+      "period_begin": "2026-01-01",
+      "period_end": "2026-01-31",
+      "months_of_supply": 6.7,
+      "pending_sales": 824,
+      "median_dom": 113,
+      "inventory": 3602,
+      "active_listings": 4419,
+      "median_sale_price": 410000,
+      "homes_sold": 554,
+      "pending_to_active_ratio": 18.6,
+      "break_even_years": 5.3
+    },
+    {
+      "period_begin": "2026-02-01",
+      "period_end": "2026-02-28",
+      "months_of_supply": 5.0,
+      "pending_sales": 949,
+      "median_dom": 106,
+      "inventory": 3772,
+      "active_listings": 4642,
+      "median_sale_price": 398995,
+      "homes_sold": 698,
+      "pending_to_active_ratio": 20.4,
+      "break_even_years": 4.6
+    },
+    {
+      "period_begin": "2026-03-01",
+      "period_end": "2026-03-31",
+      "months_of_supply": 4.7,
+      "pending_sales": 1218,
+      "median_dom": 105,
+      "inventory": 4027,
+      "active_listings": 5131,
+      "median_sale_price": 411861,
+      "homes_sold": 883,
+      "pending_to_active_ratio": 23.7,
+      "break_even_years": 6.1
+    },
+    {
+      "period_begin": "2026-04-01",
+      "period_end": "2026-04-30",
+      "months_of_supply": 4.6,
+      "pending_sales": 1235,
+      "median_dom": 65,
+      "inventory": 4382,
+      "active_listings": 5553,
+      "median_sale_price": 415000,
+      "homes_sold": 963,
+      "pending_to_active_ratio": 22.2,
+      "break_even_years": 6.1
+    },
+    {
+      "period_begin": "2026-05-01",
+      "period_end": "2026-05-31",
+      "months_of_supply": 4.3,
+      "pending_sales": 1146,
+      "median_dom": 64,
+      "inventory": 4618,
+      "active_listings": 5810,
+      "median_sale_price": 408000,
+      "homes_sold": 1112,
+      "pending_to_active_ratio": 19.7,
+      "break_even_years": 6.3
+    },
+    {
+      "period_begin": "2026-06-01",
+      "period_end": "2026-06-30",
+      "months_of_supply": 4.4,
+      "pending_sales": 1183,
+      "median_dom": 72,
+      "inventory": 4742,
+      "active_listings": 5968,
+      "median_sale_price": 428000,
+      "homes_sold": 1071,
+      "pending_to_active_ratio": 19.8,
+      "break_even_years": 7.8
+    },
+    {
+      "period_begin": "2026-07-01",
+      "period_end": "2026-07-31",
+      "months_of_supply": 5.1,
+      "pending_sales": 983,
+      "median_dom": 69,
+      "inventory": 4876,
+      "active_listings": 6082,
+      "median_sale_price": 416000,
+      "homes_sold": 990,
+      "pending_to_active_ratio": 16.2,
+      "break_even_years": 7.4
+    },
+    {
+      "period_begin": "2026-08-01",
+      "period_end": "2026-08-31",
+      "months_of_supply": 5.3,
+      "pending_sales": 1044,
+      "median_dom": 74,
+      "inventory": 4602,
+      "active_listings": 5819,
+      "median_sale_price": 400000,
+      "homes_sold": 891,
+      "pending_to_active_ratio": 17.9,
+      "break_even_years": 6.1
+    },
+    {
+      "period_begin": "2026-09-01",
+      "period_end": "2026-09-30",
+      "months_of_supply": 5.4,
+      "pending_sales": 832,
+      "median_dom": 84,
+      "inventory": 4365,
+      "active_listings": 5486,
+      "median_sale_price": 390000,
+      "homes_sold": 814,
+      "pending_to_active_ratio": 15.2,
+      "break_even_years": 6.4
+    },
+    {
+      "period_begin": "2026-10-01",
+      "period_end": "2026-10-31",
+      "months_of_supply": 5.7,
+      "pending_sales": 781,
+      "median_dom": 88,
+      "inventory": 4150,
+      "active_listings": 5205,
+      "median_sale_price": 386500,
+      "homes_sold": 750,
+      "pending_to_active_ratio": 15.0,
+      "break_even_years": 6.8
+    },
+    {
+      "period_begin": "2026-11-01",
+      "period_end": "2026-11-30",
+      "months_of_supply": 6.8,
+      "pending_sales": 765,
+      "median_dom": 94,
+      "inventory": 3981,
+      "active_listings": 4937,
+      "median_sale_price": 373791,
+      "homes_sold": 585,
+      "pending_to_active_ratio": 15.5,
+      "break_even_years": 5.8
+    }
+  ],
+  "mortgage_history": [
+    {
+      "date": "2024-12-26",
+      "rate": 6.85
+    },
+    {
+      "date": "2025-01-02",
+      "rate": 6.91
+    },
+    {
+      "date": "2025-01-09",
+      "rate": 6.93
+    },
+    {
+      "date": "2025-01-16",
+      "rate": 7.04
+    },
+    {
+      "date": "2025-01-23",
+      "rate": 6.96
+    },
+    {
+      "date": "2025-01-30",
+      "rate": 6.95
+    },
+    {
+      "date": "2025-02-06",
+      "rate": 6.89
+    },
+    {
+      "date": "2025-02-13",
+      "rate": 6.87
+    },
+    {
+      "date": "2025-02-20",
+      "rate": 6.85
+    },
+    {
+      "date": "2025-02-27",
+      "rate": 6.76
+    },
+    {
+      "date": "2025-03-06",
+      "rate": 6.63
+    },
+    {
+      "date": "2025-03-13",
+      "rate": 6.65
+    },
+    {
+      "date": "2025-03-20",
+      "rate": 6.67
+    },
+    {
+      "date": "2025-03-27",
+      "rate": 6.65
+    },
+    {
+      "date": "2025-04-03",
+      "rate": 6.64
+    },
+    {
+      "date": "2025-04-10",
+      "rate": 6.62
+    },
+    {
+      "date": "2025-04-17",
+      "rate": 6.83
+    },
+    {
+      "date": "2025-04-24",
+      "rate": 6.81
+    },
+    {
+      "date": "2025-05-01",
+      "rate": 6.76
+    },
+    {
+      "date": "2025-05-08",
+      "rate": 6.76
+    },
+    {
+      "date": "2025-05-15",
+      "rate": 6.81
+    },
+    {
+      "date": "2025-05-22",
+      "rate": 6.86
+    },
+    {
+      "date": "2025-05-29",
+      "rate": 6.89
+    },
+    {
+      "date": "2025-06-05",
+      "rate": 6.85
+    },
+    {
+      "date": "2025-06-12",
+      "rate": 6.84
+    },
+    {
+      "date": "2025-06-18",
+      "rate": 6.81
+    },
+    {
+      "date": "2025-06-26",
+      "rate": 6.77
+    },
+    {
+      "date": "2025-07-03",
+      "rate": 6.67
+    },
+    {
+      "date": "2025-07-10",
+      "rate": 6.72
+    },
+    {
+      "date": "2025-07-17",
+      "rate": 6.75
+    },
+    {
+      "date": "2025-07-24",
+      "rate": 6.74
+    },
+    {
+      "date": "2025-07-31",
+      "rate": 6.72
+    },
+    {
+      "date": "2025-08-07",
+      "rate": 6.63
+    },
+    {
+      "date": "2025-08-14",
+      "rate": 6.58
+    },
+    {
+      "date": "2025-08-21",
+      "rate": 6.58
+    },
+    {
+      "date": "2025-08-28",
+      "rate": 6.56
+    },
+    {
+      "date": "2025-09-04",
+      "rate": 6.5
+    },
+    {
+      "date": "2025-09-11",
+      "rate": 6.35
+    },
+    {
+      "date": "2025-09-18",
+      "rate": 6.26
+    },
+    {
+      "date": "2025-09-25",
+      "rate": 6.3
+    },
+    {
+      "date": "2025-10-02",
+      "rate": 6.34
+    },
+    {
+      "date": "2025-10-09",
+      "rate": 6.3
+    },
+    {
+      "date": "2025-10-16",
+      "rate": 6.27
+    },
+    {
+      "date": "2025-10-23",
+      "rate": 6.19
+    },
+    {
+      "date": "2025-10-30",
+      "rate": 6.17
+    },
+    {
+      "date": "2025-11-06",
+      "rate": 6.22
+    },
+    {
+      "date": "2025-11-13",
+      "rate": 6.24
+    },
+    {
+      "date": "2025-11-20",
+      "rate": 6.26
+    },
+    {
+      "date": "2025-11-26",
+      "rate": 6.23
+    },
+    {
+      "date": "2025-12-04",
+      "rate": 6.19
+    },
+    {
+      "date": "2025-12-11",
+      "rate": 6.22
+    },
+    {
+      "date": "2025-12-18",
+      "rate": 6.21
+    },
+    {
+      "date": "2025-12-24",
+      "rate": 6.18
+    },
+    {
+      "date": "2025-12-31",
+      "rate": 6.15
+    },
+    {
+      "date": "2026-01-08",
+      "rate": 6.16
+    },
+    {
+      "date": "2026-01-15",
+      "rate": 6.06
+    },
+    {
+      "date": "2026-01-22",
+      "rate": 6.09
+    },
+    {
+      "date": "2026-01-29",
+      "rate": 6.1
+    },
+    {
+      "date": "2026-02-05",
+      "rate": 6.11
+    },
+    {
+      "date": "2026-02-12",
+      "rate": 6.09
+    },
+    {
+      "date": "2026-02-19",
+      "rate": 6.01
+    },
+    {
+      "date": "2026-02-26",
+      "rate": 5.98
+    },
+    {
+      "date": "2026-03-05",
+      "rate": 6.0
+    },
+    {
+      "date": "2026-03-12",
+      "rate": 6.11
+    },
+    {
+      "date": "2026-03-19",
+      "rate": 6.22
+    },
+    {
+      "date": "2026-03-26",
+      "rate": 6.38
+    },
+    {
+      "date": "2026-04-02",
+      "rate": 6.46
+    },
+    {
+      "date": "2026-04-09",
+      "rate": 6.37
+    },
+    {
+      "date": "2026-04-16",
+      "rate": 6.3
+    },
+    {
+      "date": "2026-04-23",
+      "rate": 6.23
+    },
+    {
+      "date": "2026-04-30",
+      "rate": 6.3
+    },
+    {
+      "date": "2026-05-07",
+      "rate": 6.37
+    },
+    {
+      "date": "2026-05-14",
+      "rate": 6.36
+    },
+    {
+      "date": "2026-05-21",
+      "rate": 6.51
+    },
+    {
+      "date": "2026-05-28",
+      "rate": 6.53
+    },
+    {
+      "date": "2026-06-04",
+      "rate": 6.48
+    },
+    {
+      "date": "2026-06-11",
+      "rate": 6.52
+    },
+    {
+      "date": "2026-06-18",
+      "rate": 6.47
+    },
+    {
+      "date": "2026-06-25",
+      "rate": 6.49
+    },
+    {
+      "date": "2026-07-02",
+      "rate": 6.43
+    },
+    {
+      "date": "2026-07-09",
+      "rate": 6.49
+    },
+    {
+      "date": "2026-07-16",
+      "rate": 6.55
+    },
+    {
+      "date": "2026-07-23",
+      "rate": 6.58
+    },
+    {
+      "date": "2026-07-30",
+      "rate": 6.66
+    },
+    {
+      "date": "2026-08-06",
+      "rate": 6.69
+    },
+    {
+      "date": "2026-08-13",
+      "rate": 6.67
+    },
+    {
+      "date": "2026-08-20",
+      "rate": 6.65
+    },
+    {
+      "date": "2026-08-27",
+      "rate": 6.66
+    },
+    {
+      "date": "2026-09-03",
+      "rate": 6.71
+    },
+    {
+      "date": "2026-09-10",
+      "rate": 6.76
+    },
+    {
+      "date": "2026-09-17",
+      "rate": 6.95
+    },
+    {
+      "date": "2026-09-24",
+      "rate": 7.03
+    },
+    {
+      "date": "2026-10-01",
+      "rate": 7.28
+    },
+    {
+      "date": "2026-10-08",
+      "rate": 7.4
+    },
+    {
+      "date": "2026-10-15",
+      "rate": 7.4
+    },
+    {
+      "date": "2026-10-22",
+      "rate": 7.32
+    },
+    {
+      "date": "2026-10-29",
+      "rate": 7.24
+    },
+    {
+      "date": "2026-11-05",
+      "rate": 7.18
+    },
+    {
+      "date": "2026-11-12",
+      "rate": 7.11
+    },
+    {
+      "date": "2026-11-19",
+      "rate": 7.28
+    },
+    {
+      "date": "2026-11-25",
+      "rate": 7.21
+    },
+    {
+      "date": "2026-12-03",
+      "rate": 7.21
+    },
+    {
+      "date": "2026-12-10",
+      "rate": 7.23
+    },
+    {
+      "date": "2026-12-17",
+      "rate": 7.15
+    },
+    {
+      "date": "2026-12-24",
+      "rate": 7.21
+    }
+  ],
+  "zip_codes": {
+    "78717": {
+      "code": "78717",
+      "label": "Avery Ranch / Brushy Creek",
+      "name": "78717 (Avery Ranch / Brushy Creek)",
+      "status": {
+        "level": "green",
+        "emoji": "🟢",
+        "label": "买方占优 / 维持观望",
+        "summary": "库存与周转仍偏向买家，可继续按原计划租房观察或从容议价。",
+        "alerts": []
+      },
+      "latest": {
+        "housing_period": "2026-09-01",
+        "housing_period_end": "2026-11-30",
+        "housing_source_updated": "2026-12-03",
+        "kpis": {
+          "months_of_supply": {
+            "value": 5.4,
+            "mom_diff": 0.4,
+            "mom_pct": 8.0,
+            "yoy_diff": 1.5,
+            "yoy_pct": 38.5
+          },
+          "pending_sales": {
+            "value": 38,
+            "mom_diff": -19,
+            "mom_pct": -33.3,
+            "yoy_diff": -12,
+            "yoy_pct": -24.0
+          },
+          "median_dom": {
+            "value": 75,
+            "mom_diff": 4,
+            "mom_pct": 5.6,
+            "yoy_diff": 18,
+            "yoy_pct": 31.6
+          },
+          "inventory": {
+            "value": 75,
+            "mom_diff": -7,
+            "mom_pct": -8.5,
+            "yoy_diff": 15,
+            "yoy_pct": 25.0
+          },
+          "active_listings": {
+            "value": 153,
+            "mom_diff": -14,
+            "mom_pct": -8.4,
+            "yoy_diff": 26,
+            "yoy_pct": 20.5
+          },
+          "median_sale_price": {
+            "value": 584753,
+            "mom_diff": -13197,
+            "mom_pct": -2.2,
+            "yoy_diff": -40247,
+            "yoy_pct": -6.4
+          },
+          "homes_sold": {
+            "value": 42,
+            "mom_diff": -8,
+            "mom_pct": -16.0,
+            "yoy_diff": -5,
+            "yoy_pct": -10.6
+          },
+          "pending_to_active_ratio": {
+            "value": 24.8,
+            "mom_diff": -9.3,
+            "mom_pct": -27.3,
+            "yoy_diff": -14.6,
+            "yoy_pct": -37.1
+          },
+          "break_even_years": {
+            "value": 6.7,
+            "mom_diff": -0.9,
+            "mom_pct": -11.8,
+            "yoy_diff": 0.9,
+            "yoy_pct": 15.5,
+            "monthly_rent": 3610,
+            "monthly_own_cost": 4764,
+            "monthly_pi": 3179,
+            "rate_used": 7.21,
+            "price_used": 584753,
+            "baseline_price": 622396
+          }
+        }
+      },
+      "housing_history": [
+        {
+          "period_begin": "2024-10-01",
+          "period_end": "2024-12-31",
+          "months_of_supply": 1.8,
+          "pending_sales": 43,
+          "median_dom": 54,
+          "inventory": 28,
+          "active_listings": 81,
+          "median_sale_price": 565000,
+          "homes_sold": 47,
+          "pending_to_active_ratio": 53.1,
+          "break_even_years": 5.0
+        },
+        {
+          "period_begin": "2024-11-01",
+          "period_end": "2025-01-31",
+          "months_of_supply": 2.5,
+          "pending_sales": 41,
+          "median_dom": 53,
+          "inventory": 29,
+          "active_listings": 76,
+          "median_sale_price": 602500,
+          "homes_sold": 36,
+          "pending_to_active_ratio": 53.9,
+          "break_even_years": 6.8
+        },
+        {
+          "period_begin": "2024-12-01",
+          "period_end": "2025-02-28",
+          "months_of_supply": 2.9,
+          "pending_sales": 38,
+          "median_dom": 45,
+          "inventory": 36,
+          "active_listings": 83,
+          "median_sale_price": 600000,
+          "homes_sold": 37,
+          "pending_to_active_ratio": 45.8,
+          "break_even_years": 6.1
+        },
+        {
+          "period_begin": "2025-01-01",
+          "period_end": "2025-03-31",
+          "months_of_supply": 5.1,
+          "pending_sales": 51,
+          "median_dom": 42,
+          "inventory": 61,
+          "active_listings": 110,
+          "median_sale_price": 605000,
+          "homes_sold": 36,
+          "pending_to_active_ratio": 46.4,
+          "break_even_years": 6.1
+        },
+        {
+          "period_begin": "2025-02-01",
+          "period_end": "2025-04-30",
+          "months_of_supply": 4.3,
+          "pending_sales": 66,
+          "median_dom": 34,
+          "inventory": 69,
+          "active_listings": 134,
+          "median_sale_price": 632500,
+          "homes_sold": 48,
+          "pending_to_active_ratio": 49.3,
+          "break_even_years": 8.1
+        },
+        {
+          "period_begin": "2025-03-01",
+          "period_end": "2025-05-31",
+          "months_of_supply": 3.7,
+          "pending_sales": 75,
+          "median_dom": 35,
+          "inventory": 78,
+          "active_listings": 158,
+          "median_sale_price": 655000,
+          "homes_sold": 64,
+          "pending_to_active_ratio": 47.5,
+          "break_even_years": 10.4
+        },
+        {
+          "period_begin": "2025-04-01",
+          "period_end": "2025-06-30",
+          "months_of_supply": 4.6,
+          "pending_sales": 83,
+          "median_dom": 35,
+          "inventory": 107,
+          "active_listings": 189,
+          "median_sale_price": 650000,
+          "homes_sold": 71,
+          "pending_to_active_ratio": 43.9,
+          "break_even_years": 9.3
+        },
+        {
+          "period_begin": "2025-05-01",
+          "period_end": "2025-07-31",
+          "months_of_supply": 4.1,
+          "pending_sales": 82,
+          "median_dom": 42,
+          "inventory": 98,
+          "active_listings": 188,
+          "median_sale_price": 620500,
+          "homes_sold": 74,
+          "pending_to_active_ratio": 43.6,
+          "break_even_years": 7.1
+        },
+        {
+          "period_begin": "2025-06-01",
+          "period_end": "2025-08-31",
+          "months_of_supply": 3.2,
+          "pending_sales": 81,
+          "median_dom": 44,
+          "inventory": 79,
+          "active_listings": 175,
+          "median_sale_price": 615000,
+          "homes_sold": 75,
+          "pending_to_active_ratio": 46.3,
+          "break_even_years": 6.3
+        },
+        {
+          "period_begin": "2025-07-01",
+          "period_end": "2025-09-30",
+          "months_of_supply": 2.9,
+          "pending_sales": 64,
+          "median_dom": 51,
+          "inventory": 66,
+          "active_listings": 164,
+          "median_sale_price": 615000,
+          "homes_sold": 69,
+          "pending_to_active_ratio": 39.0,
+          "break_even_years": 5.6
+        },
+        {
+          "period_begin": "2025-08-01",
+          "period_end": "2025-10-31",
+          "months_of_supply": 3.0,
+          "pending_sales": 56,
+          "median_dom": 57,
+          "inventory": 59,
+          "active_listings": 147,
+          "median_sale_price": 599995,
+          "homes_sold": 60,
+          "pending_to_active_ratio": 38.1,
+          "break_even_years": 4.8
+        },
+        {
+          "period_begin": "2025-09-01",
+          "period_end": "2025-11-30",
+          "months_of_supply": 3.9,
+          "pending_sales": 50,
+          "median_dom": 57,
+          "inventory": 60,
+          "active_listings": 127,
+          "median_sale_price": 625000,
+          "homes_sold": 47,
+          "pending_to_active_ratio": 39.4,
+          "break_even_years": 5.8
+        },
+        {
+          "period_begin": "2025-10-01",
+          "period_end": "2025-12-31",
+          "months_of_supply": 3.3,
+          "pending_sales": 47,
+          "median_dom": 77,
+          "inventory": 49,
+          "active_listings": 111,
+          "median_sale_price": 623500,
+          "homes_sold": 46,
+          "pending_to_active_ratio": 42.3,
+          "break_even_years": 5.5
+        },
+        {
+          "period_begin": "2025-11-01",
+          "period_end": "2026-01-31",
+          "months_of_supply": 3.6,
+          "pending_sales": 43,
+          "median_dom": 68,
+          "inventory": 51,
+          "active_listings": 101,
+          "median_sale_price": 660000,
+          "homes_sold": 43,
+          "pending_to_active_ratio": 42.6,
+          "break_even_years": 6.9
+        },
+        {
+          "period_begin": "2025-12-01",
+          "period_end": "2026-02-28",
+          "months_of_supply": 4.0,
+          "pending_sales": 47,
+          "median_dom": 75,
+          "inventory": 54,
+          "active_listings": 102,
+          "median_sale_price": 650000,
+          "homes_sold": 41,
+          "pending_to_active_ratio": 46.1,
+          "break_even_years": 6.1
+        },
+        {
+          "period_begin": "2026-01-01",
+          "period_end": "2026-03-31",
+          "months_of_supply": 3.8,
+          "pending_sales": 66,
+          "median_dom": 68,
+          "inventory": 62,
+          "active_listings": 123,
+          "median_sale_price": 599900,
+          "homes_sold": 49,
+          "pending_to_active_ratio": 53.7,
+          "break_even_years": 5.2
+        },
+        {
+          "period_begin": "2026-02-01",
+          "period_end": "2026-04-30",
+          "months_of_supply": 4.0,
+          "pending_sales": 85,
+          "median_dom": 44,
+          "inventory": 85,
+          "active_listings": 158,
+          "median_sale_price": 599900,
+          "homes_sold": 63,
+          "pending_to_active_ratio": 53.8,
+          "break_even_years": 5.1
+        },
+        {
+          "period_begin": "2026-03-01",
+          "period_end": "2026-05-31",
+          "months_of_supply": 4.1,
+          "pending_sales": 89,
+          "median_dom": 39,
+          "inventory": 107,
+          "active_listings": 190,
+          "median_sale_price": 637000,
+          "homes_sold": 81,
+          "pending_to_active_ratio": 46.8,
+          "break_even_years": 7.3
+        },
+        {
+          "period_begin": "2026-04-01",
+          "period_end": "2026-06-30",
+          "months_of_supply": 3.9,
+          "pending_sales": 88,
+          "median_dom": 41,
+          "inventory": 107,
+          "active_listings": 195,
+          "median_sale_price": 677500,
+          "homes_sold": 84,
+          "pending_to_active_ratio": 45.1,
+          "break_even_years": 10.0
+        },
+        {
+          "period_begin": "2026-05-01",
+          "period_end": "2026-07-31",
+          "months_of_supply": 4.4,
+          "pending_sales": 75,
+          "median_dom": 44,
+          "inventory": 108,
+          "active_listings": 205,
+          "median_sale_price": 677500,
+          "homes_sold": 76,
+          "pending_to_active_ratio": 36.6,
+          "break_even_years": 11.1
+        },
+        {
+          "period_begin": "2026-06-01",
+          "period_end": "2026-08-31",
+          "months_of_supply": 4.9,
+          "pending_sales": 77,
+          "median_dom": 56,
+          "inventory": 103,
+          "active_listings": 206,
+          "median_sale_price": 620000,
+          "homes_sold": 65,
+          "pending_to_active_ratio": 37.4,
+          "break_even_years": 6.8
+        },
+        {
+          "period_begin": "2026-07-01",
+          "period_end": "2026-09-30",
+          "months_of_supply": 4.6,
+          "pending_sales": 62,
+          "median_dom": 60,
+          "inventory": 89,
+          "active_listings": 185,
+          "median_sale_price": 624000,
+          "homes_sold": 59,
+          "pending_to_active_ratio": 33.5,
+          "break_even_years": 8.5
+        },
+        {
+          "period_begin": "2026-08-01",
+          "period_end": "2026-10-31",
+          "months_of_supply": 5.0,
+          "pending_sales": 57,
+          "median_dom": 71,
+          "inventory": 82,
+          "active_listings": 167,
+          "median_sale_price": 597950,
+          "homes_sold": 50,
+          "pending_to_active_ratio": 34.1,
+          "break_even_years": 7.6
+        },
+        {
+          "period_begin": "2026-09-01",
+          "period_end": "2026-11-30",
+          "months_of_supply": 5.4,
+          "pending_sales": 38,
+          "median_dom": 75,
+          "inventory": 75,
+          "active_listings": 153,
+          "median_sale_price": 584753,
+          "homes_sold": 42,
+          "pending_to_active_ratio": 24.8,
+          "break_even_years": 6.7
+        }
+      ]
+    },
+    "78681": {
+      "code": "78681",
+      "label": "West Round Rock",
+      "name": "78681 (West Round Rock)",
+      "status": {
+        "level": "red",
+        "emoji": "🔴",
+        "label": "库存收紧预警",
+        "summary": "核心买方窗口出现收紧信号，建议密切评估看房与议价节奏。",
+        "alerts": [
+          {
+            "code": "MOI_TIGHTENING",
+            "severity": "red",
+            "emoji": "🔴",
+            "label": "库存收紧预警",
+            "detail": "待售库存月数 (MOI) = 4.3 个月 (低于预警线 4.5 个月)",
+            "guidance": "买方议价空间和 Seller Credit / 2-1 Buydown 补贴可能收窄。"
+          },
+          {
+            "code": "ABSORPTION_SURGE",
+            "severity": "yellow",
+            "emoji": "🟡",
+            "label": "吸收速度回暖信号",
+            "detail": "市场吸收速度 (Pending/Active) = 30.8% (高于预警线 30.0%)",
+            "guidance": "买方需求正在加速消化挂牌库存，往往领先成交价反弹 1–2 个月。"
+          }
+        ]
+      },
+      "latest": {
+        "housing_period": "2026-09-01",
+        "housing_period_end": "2026-11-30",
+        "housing_source_updated": "2026-12-03",
+        "kpis": {
+          "months_of_supply": {
+            "value": 4.3,
+            "mom_diff": -0.2,
+            "mom_pct": -4.4,
+            "yoy_diff": 0.2,
+            "yoy_pct": 4.9
+          },
+          "pending_sales": {
+            "value": 102,
+            "mom_diff": -17,
+            "mom_pct": -14.3,
+            "yoy_diff": -22,
+            "yoy_pct": -17.7
+          },
+          "median_dom": {
+            "value": 72,
+            "mom_diff": 11,
+            "mom_pct": 18.0,
+            "yoy_diff": -5,
+            "yoy_pct": -6.5
+          },
+          "inventory": {
+            "value": 157,
+            "mom_diff": -17,
+            "mom_pct": -9.8,
+            "yoy_diff": 2,
+            "yoy_pct": 1.3
+          },
+          "active_listings": {
+            "value": 331,
+            "mom_diff": -23,
+            "mom_pct": -6.5,
+            "yoy_diff": 16,
+            "yoy_pct": 5.1
+          },
+          "median_sale_price": {
+            "value": 451613,
+            "mom_diff": -23387,
+            "mom_pct": -4.9,
+            "yoy_diff": -28387,
+            "yoy_pct": -5.9
+          },
+          "homes_sold": {
+            "value": 111,
+            "mom_diff": -8,
+            "mom_pct": -6.7,
+            "yoy_diff": -4,
+            "yoy_pct": -3.5
+          },
+          "pending_to_active_ratio": {
+            "value": 30.8,
+            "mom_diff": -2.8,
+            "mom_pct": -8.3,
+            "yoy_diff": -8.6,
+            "yoy_pct": -21.8
+          },
+          "break_even_years": {
+            "value": 5.5,
+            "mom_diff": -1.5,
+            "mom_pct": -21.4,
+            "yoy_diff": 0.8,
+            "yoy_pct": 17.0,
+            "monthly_rent": 2927,
+            "monthly_own_cost": 3690,
+            "monthly_pi": 2455,
+            "rate_used": 7.21,
+            "price_used": 451613,
+            "baseline_price": 504572
+          }
+        }
+      },
+      "housing_history": [
+        {
+          "period_begin": "2024-10-01",
+          "period_end": "2024-12-31",
+          "months_of_supply": 2.7,
+          "pending_sales": 131,
+          "median_dom": 69,
+          "inventory": 117,
+          "active_listings": 295,
+          "median_sale_price": 534000,
+          "homes_sold": 134,
+          "pending_to_active_ratio": 44.4,
+          "break_even_years": 10.7
+        },
+        {
+          "period_begin": "2024-11-01",
+          "period_end": "2025-01-31",
+          "months_of_supply": 3.2,
+          "pending_sales": 123,
+          "median_dom": 70,
+          "inventory": 131,
+          "active_listings": 286,
+          "median_sale_price": 510500,
+          "homes_sold": 125,
+          "pending_to_active_ratio": 43.0,
+          "break_even_years": 8.7
+        },
+        {
+          "period_begin": "2024-12-01",
+          "period_end": "2025-02-28",
+          "months_of_supply": 3.4,
+          "pending_sales": 116,
+          "median_dom": 76,
+          "inventory": 133,
+          "active_listings": 272,
+          "median_sale_price": 499950,
+          "homes_sold": 118,
+          "pending_to_active_ratio": 42.6,
+          "break_even_years": 7.1
+        },
+        {
+          "period_begin": "2025-01-01",
+          "period_end": "2025-03-31",
+          "months_of_supply": 4.3,
+          "pending_sales": 139,
+          "median_dom": 70,
+          "inventory": 157,
+          "active_listings": 283,
+          "median_sale_price": 535000,
+          "homes_sold": 109,
+          "pending_to_active_ratio": 49.1,
+          "break_even_years": 9.6
+        },
+        {
+          "period_begin": "2025-02-01",
+          "period_end": "2025-04-30",
+          "months_of_supply": 4.5,
+          "pending_sales": 170,
+          "median_dom": 47,
+          "inventory": 190,
+          "active_listings": 338,
+          "median_sale_price": 536000,
+          "homes_sold": 126,
+          "pending_to_active_ratio": 50.3,
+          "break_even_years": 10.7
+        },
+        {
+          "period_begin": "2025-03-01",
+          "period_end": "2025-05-31",
+          "months_of_supply": 4.3,
+          "pending_sales": 181,
+          "median_dom": 42,
+          "inventory": 217,
+          "active_listings": 384,
+          "median_sale_price": 546000,
+          "homes_sold": 153,
+          "pending_to_active_ratio": 47.1,
+          "break_even_years": 12.7
+        },
+        {
+          "period_begin": "2025-04-01",
+          "period_end": "2025-06-30",
+          "months_of_supply": 4.3,
+          "pending_sales": 180,
+          "median_dom": 46,
+          "inventory": 224,
+          "active_listings": 406,
+          "median_sale_price": 530000,
+          "homes_sold": 158,
+          "pending_to_active_ratio": 44.3,
+          "break_even_years": 9.7
+        },
+        {
+          "period_begin": "2025-05-01",
+          "period_end": "2025-07-31",
+          "months_of_supply": 4.1,
+          "pending_sales": 174,
+          "median_dom": 50,
+          "inventory": 219,
+          "active_listings": 423,
+          "median_sale_price": 525000,
+          "homes_sold": 162,
+          "pending_to_active_ratio": 41.1,
+          "break_even_years": 9.0
+        },
+        {
+          "period_begin": "2025-06-01",
+          "period_end": "2025-08-31",
+          "months_of_supply": 3.7,
+          "pending_sales": 166,
+          "median_dom": 53,
+          "inventory": 205,
+          "active_listings": 413,
+          "median_sale_price": 506250,
+          "homes_sold": 168,
+          "pending_to_active_ratio": 40.2,
+          "break_even_years": 6.8
+        },
+        {
+          "period_begin": "2025-07-01",
+          "period_end": "2025-09-30",
+          "months_of_supply": 3.7,
+          "pending_sales": 152,
+          "median_dom": 61,
+          "inventory": 193,
+          "active_listings": 386,
+          "median_sale_price": 493000,
+          "homes_sold": 160,
+          "pending_to_active_ratio": 39.4,
+          "break_even_years": 5.4
+        },
+        {
+          "period_begin": "2025-08-01",
+          "period_end": "2025-10-31",
+          "months_of_supply": 3.4,
+          "pending_sales": 134,
+          "median_dom": 66,
+          "inventory": 169,
+          "active_listings": 348,
+          "median_sale_price": 475000,
+          "homes_sold": 152,
+          "pending_to_active_ratio": 38.5,
+          "break_even_years": 4.5
+        },
+        {
+          "period_begin": "2025-09-01",
+          "period_end": "2025-11-30",
+          "months_of_supply": 4.1,
+          "pending_sales": 124,
+          "median_dom": 77,
+          "inventory": 155,
+          "active_listings": 315,
+          "median_sale_price": 480000,
+          "homes_sold": 115,
+          "pending_to_active_ratio": 39.4,
+          "break_even_years": 4.7
+        },
+        {
+          "period_begin": "2025-10-01",
+          "period_end": "2025-12-31",
+          "months_of_supply": 3.3,
+          "pending_sales": 113,
+          "median_dom": 80,
+          "inventory": 127,
+          "active_listings": 290,
+          "median_sale_price": 485000,
+          "homes_sold": 117,
+          "pending_to_active_ratio": 39.0,
+          "break_even_years": 4.8
+        },
+        {
+          "period_begin": "2025-11-01",
+          "period_end": "2026-01-31",
+          "months_of_supply": 4.0,
+          "pending_sales": 99,
+          "median_dom": 97,
+          "inventory": 133,
+          "active_listings": 262,
+          "median_sale_price": 500000,
+          "homes_sold": 101,
+          "pending_to_active_ratio": 37.8,
+          "break_even_years": 5.3
+        },
+        {
+          "period_begin": "2025-12-01",
+          "period_end": "2026-02-28",
+          "months_of_supply": 4.0,
+          "pending_sales": 110,
+          "median_dom": 118,
+          "inventory": 135,
+          "active_listings": 262,
+          "median_sale_price": 525000,
+          "homes_sold": 101,
+          "pending_to_active_ratio": 42.0,
+          "break_even_years": 6.1
+        },
+        {
+          "period_begin": "2026-01-01",
+          "period_end": "2026-03-31",
+          "months_of_supply": 4.7,
+          "pending_sales": 147,
+          "median_dom": 84,
+          "inventory": 158,
+          "active_listings": 289,
+          "median_sale_price": 506750,
+          "homes_sold": 100,
+          "pending_to_active_ratio": 50.9,
+          "break_even_years": 6.3
+        },
+        {
+          "period_begin": "2026-02-01",
+          "period_end": "2026-04-30",
+          "months_of_supply": 4.0,
+          "pending_sales": 177,
+          "median_dom": 49,
+          "inventory": 179,
+          "active_listings": 342,
+          "median_sale_price": 506750,
+          "homes_sold": 134,
+          "pending_to_active_ratio": 51.8,
+          "break_even_years": 6.1
+        },
+        {
+          "period_begin": "2026-03-01",
+          "period_end": "2026-05-31",
+          "months_of_supply": 3.7,
+          "pending_sales": 179,
+          "median_dom": 41,
+          "inventory": 194,
+          "active_listings": 371,
+          "median_sale_price": 500000,
+          "homes_sold": 162,
+          "pending_to_active_ratio": 48.2,
+          "break_even_years": 6.3
+        },
+        {
+          "period_begin": "2026-04-01",
+          "period_end": "2026-06-30",
+          "months_of_supply": 4.0,
+          "pending_sales": 179,
+          "median_dom": 41,
+          "inventory": 218,
+          "active_listings": 411,
+          "median_sale_price": 500000,
+          "homes_sold": 166,
+          "pending_to_active_ratio": 43.6,
+          "break_even_years": 6.2
+        },
+        {
+          "period_begin": "2026-05-01",
+          "period_end": "2026-07-31",
+          "months_of_supply": 4.1,
+          "pending_sales": 153,
+          "median_dom": 44,
+          "inventory": 224,
+          "active_listings": 423,
+          "median_sale_price": 497925,
+          "homes_sold": 168,
+          "pending_to_active_ratio": 36.2,
+          "break_even_years": 6.6
+        },
+        {
+          "period_begin": "2026-06-01",
+          "period_end": "2026-08-31",
+          "months_of_supply": 4.5,
+          "pending_sales": 156,
+          "median_dom": 45,
+          "inventory": 214,
+          "active_listings": 411,
+          "median_sale_price": 495500,
+          "homes_sold": 145,
+          "pending_to_active_ratio": 38.0,
+          "break_even_years": 6.5
+        },
+        {
+          "period_begin": "2026-07-01",
+          "period_end": "2026-09-30",
+          "months_of_supply": 3.8,
+          "pending_sales": 130,
+          "median_dom": 45,
+          "inventory": 176,
+          "active_listings": 389,
+          "median_sale_price": 495500,
+          "homes_sold": 141,
+          "pending_to_active_ratio": 33.4,
+          "break_even_years": 7.8
+        },
+        {
+          "period_begin": "2026-08-01",
+          "period_end": "2026-10-31",
+          "months_of_supply": 4.5,
+          "pending_sales": 119,
+          "median_dom": 61,
+          "inventory": 174,
+          "active_listings": 354,
+          "median_sale_price": 475000,
+          "homes_sold": 119,
+          "pending_to_active_ratio": 33.6,
+          "break_even_years": 7.0
+        },
+        {
+          "period_begin": "2026-09-01",
+          "period_end": "2026-11-30",
+          "months_of_supply": 4.3,
+          "pending_sales": 102,
+          "median_dom": 72,
+          "inventory": 157,
+          "active_listings": 331,
+          "median_sale_price": 451613,
+          "homes_sold": 111,
+          "pending_to_active_ratio": 30.8,
+          "break_even_years": 5.5
+        }
+      ]
+    },
+    "78613": {
+      "code": "78613",
+      "label": "Cedar Park",
+      "name": "78613 (Cedar Park)",
+      "status": {
+        "level": "red",
+        "emoji": "🔴",
+        "label": "库存收紧预警",
+        "summary": "核心买方窗口出现收紧信号，建议密切评估看房与议价节奏。",
+        "alerts": [
+          {
+            "code": "MOI_TIGHTENING",
+            "severity": "red",
+            "emoji": "🔴",
+            "label": "库存收紧预警",
+            "detail": "待售库存月数 (MOI) = 3.5 个月 (低于预警线 4.5 个月)",
+            "guidance": "买方议价空间和 Seller Credit / 2-1 Buydown 补贴可能收窄。"
+          },
+          {
+            "code": "ABSORPTION_SURGE",
+            "severity": "yellow",
+            "emoji": "🟡",
+            "label": "吸收速度回暖信号",
+            "detail": "市场吸收速度 (Pending/Active) = 40.4% (高于预警线 30.0%)",
+            "guidance": "买方需求正在加速消化挂牌库存，往往领先成交价反弹 1–2 个月。"
+          }
+        ]
+      },
+      "latest": {
+        "housing_period": "2026-09-01",
+        "housing_period_end": "2026-11-30",
+        "housing_source_updated": "2026-12-03",
+        "kpis": {
+          "months_of_supply": {
+            "value": 3.5,
+            "mom_diff": 0.1,
+            "mom_pct": 2.9,
+            "yoy_diff": 0.3,
+            "yoy_pct": 9.4
+          },
+          "pending_sales": {
+            "value": 162,
+            "mom_diff": -17,
+            "mom_pct": -9.5,
+            "yoy_diff": -57,
+            "yoy_pct": -26.0
+          },
+          "median_dom": {
+            "value": 74,
+            "mom_diff": 8,
+            "mom_pct": 12.1,
+            "yoy_diff": 5,
+            "yoy_pct": 7.2
+          },
+          "inventory": {
+            "value": 185,
+            "mom_diff": -10,
+            "mom_pct": -5.1,
+            "yoy_diff": -29,
+            "yoy_pct": -13.6
+          },
+          "active_listings": {
+            "value": 401,
+            "mom_diff": -40,
+            "mom_pct": -9.1,
+            "yoy_diff": -84,
+            "yoy_pct": -17.3
+          },
+          "median_sale_price": {
+            "value": 458916,
+            "mom_diff": -24617,
+            "mom_pct": -5.1,
+            "yoy_diff": -33432,
+            "yoy_pct": -6.8
+          },
+          "homes_sold": {
+            "value": 161,
+            "mom_diff": -15,
+            "mom_pct": -8.5,
+            "yoy_diff": -45,
+            "yoy_pct": -21.8
+          },
+          "pending_to_active_ratio": {
+            "value": 40.4,
+            "mom_diff": -0.2,
+            "mom_pct": -0.5,
+            "yoy_diff": -4.8,
+            "yoy_pct": -10.6
+          },
+          "break_even_years": {
+            "value": 6.0,
+            "mom_diff": -1.9,
+            "mom_pct": -24.1,
+            "yoy_diff": 0.6,
+            "yoy_pct": 11.1,
+            "monthly_rent": 2909,
+            "monthly_own_cost": 3749,
+            "monthly_pi": 2495,
+            "rate_used": 7.21,
+            "price_used": 458916,
+            "baseline_price": 501620
+          }
+        }
+      },
+      "housing_history": [
+        {
+          "period_begin": "2024-10-01",
+          "period_end": "2024-12-31",
+          "months_of_supply": 2.4,
+          "pending_sales": 160,
+          "median_dom": 72,
+          "inventory": 126,
+          "active_listings": 333,
+          "median_sale_price": 495000,
+          "homes_sold": 159,
+          "pending_to_active_ratio": 48.0,
+          "break_even_years": 7.3
+        },
+        {
+          "period_begin": "2024-11-01",
+          "period_end": "2025-01-31",
+          "months_of_supply": 2.3,
+          "pending_sales": 134,
+          "median_dom": 84,
+          "inventory": 119,
+          "active_listings": 306,
+          "median_sale_price": 500000,
+          "homes_sold": 159,
+          "pending_to_active_ratio": 43.8,
+          "break_even_years": 8.1
+        },
+        {
+          "period_begin": "2024-12-01",
+          "period_end": "2025-02-28",
+          "months_of_supply": 3.4,
+          "pending_sales": 140,
+          "median_dom": 85,
+          "inventory": 151,
+          "active_listings": 312,
+          "median_sale_price": 488500,
+          "homes_sold": 134,
+          "pending_to_active_ratio": 44.9,
+          "break_even_years": 6.5
+        },
+        {
+          "period_begin": "2025-01-01",
+          "period_end": "2025-03-31",
+          "months_of_supply": 3.9,
+          "pending_sales": 191,
+          "median_dom": 63,
+          "inventory": 181,
+          "active_listings": 339,
+          "median_sale_price": 527500,
+          "homes_sold": 139,
+          "pending_to_active_ratio": 56.3,
+          "break_even_years": 9.1
+        },
+        {
+          "period_begin": "2025-02-01",
+          "period_end": "2025-04-30",
+          "months_of_supply": 4.1,
+          "pending_sales": 226,
+          "median_dom": 41,
+          "inventory": 235,
+          "active_listings": 432,
+          "median_sale_price": 539500,
+          "homes_sold": 168,
+          "pending_to_active_ratio": 52.3,
+          "break_even_years": 11.6
+        },
+        {
+          "period_begin": "2025-03-01",
+          "period_end": "2025-05-31",
+          "months_of_supply": 4.5,
+          "pending_sales": 243,
+          "median_dom": 38,
+          "inventory": 303,
+          "active_listings": 541,
+          "median_sale_price": 540000,
+          "homes_sold": 205,
+          "pending_to_active_ratio": 44.9,
+          "break_even_years": 12.3
+        },
+        {
+          "period_begin": "2025-04-01",
+          "period_end": "2025-06-30",
+          "months_of_supply": 4.3,
+          "pending_sales": 232,
+          "median_dom": 36,
+          "inventory": 311,
+          "active_listings": 563,
+          "median_sale_price": 533000,
+          "homes_sold": 217,
+          "pending_to_active_ratio": 41.2,
+          "break_even_years": 10.4
+        },
+        {
+          "period_begin": "2025-05-01",
+          "period_end": "2025-07-31",
+          "months_of_supply": 4.7,
+          "pending_sales": 216,
+          "median_dom": 42,
+          "inventory": 320,
+          "active_listings": 568,
+          "median_sale_price": 518920,
+          "homes_sold": 210,
+          "pending_to_active_ratio": 38.0,
+          "break_even_years": 8.7
+        },
+        {
+          "period_begin": "2025-06-01",
+          "period_end": "2025-08-31",
+          "months_of_supply": 4.8,
+          "pending_sales": 211,
+          "median_dom": 53,
+          "inventory": 316,
+          "active_listings": 568,
+          "median_sale_price": 507495,
+          "homes_sold": 204,
+          "pending_to_active_ratio": 37.1,
+          "break_even_years": 7.1
+        },
+        {
+          "period_begin": "2025-07-01",
+          "period_end": "2025-09-30",
+          "months_of_supply": 4.4,
+          "pending_sales": 216,
+          "median_dom": 64,
+          "inventory": 277,
+          "active_listings": 546,
+          "median_sale_price": 495000,
+          "homes_sold": 195,
+          "pending_to_active_ratio": 39.6,
+          "break_even_years": 5.6
+        },
+        {
+          "period_begin": "2025-08-01",
+          "period_end": "2025-10-31",
+          "months_of_supply": 3.7,
+          "pending_sales": 227,
+          "median_dom": 68,
+          "inventory": 253,
+          "active_listings": 525,
+          "median_sale_price": 485000,
+          "homes_sold": 208,
+          "pending_to_active_ratio": 43.2,
+          "break_even_years": 4.9
+        },
+        {
+          "period_begin": "2025-09-01",
+          "period_end": "2025-11-30",
+          "months_of_supply": 3.2,
+          "pending_sales": 219,
+          "median_dom": 69,
+          "inventory": 214,
+          "active_listings": 485,
+          "median_sale_price": 492348,
+          "homes_sold": 206,
+          "pending_to_active_ratio": 45.2,
+          "break_even_years": 5.4
+        },
+        {
+          "period_begin": "2025-10-01",
+          "period_end": "2025-12-31",
+          "months_of_supply": 2.3,
+          "pending_sales": 177,
+          "median_dom": 74,
+          "inventory": 156,
+          "active_listings": 408,
+          "median_sale_price": 486950,
+          "homes_sold": 207,
+          "pending_to_active_ratio": 43.4,
+          "break_even_years": 5.0
+        },
+        {
+          "period_begin": "2025-11-01",
+          "period_end": "2026-01-31",
+          "months_of_supply": 2.9,
+          "pending_sales": 153,
+          "median_dom": 74,
+          "inventory": 151,
+          "active_listings": 360,
+          "median_sale_price": 489750,
+          "homes_sold": 162,
+          "pending_to_active_ratio": 42.5,
+          "break_even_years": 5.0
+        },
+        {
+          "period_begin": "2025-12-01",
+          "period_end": "2026-02-28",
+          "months_of_supply": 3.5,
+          "pending_sales": 148,
+          "median_dom": 85,
+          "inventory": 169,
+          "active_listings": 341,
+          "median_sale_price": 473500,
+          "homes_sold": 145,
+          "pending_to_active_ratio": 43.4,
+          "break_even_years": 4.2
+        },
+        {
+          "period_begin": "2026-01-01",
+          "period_end": "2026-03-31",
+          "months_of_supply": 4.4,
+          "pending_sales": 187,
+          "median_dom": 77,
+          "inventory": 199,
+          "active_listings": 374,
+          "median_sale_price": 487250,
+          "homes_sold": 136,
+          "pending_to_active_ratio": 50.0,
+          "break_even_years": 5.5
+        },
+        {
+          "period_begin": "2026-02-01",
+          "period_end": "2026-04-30",
+          "months_of_supply": 4.3,
+          "pending_sales": 227,
+          "median_dom": 47,
+          "inventory": 252,
+          "active_listings": 448,
+          "median_sale_price": 490000,
+          "homes_sold": 172,
+          "pending_to_active_ratio": 50.7,
+          "break_even_years": 5.4
+        },
+        {
+          "period_begin": "2026-03-01",
+          "period_end": "2026-05-31",
+          "months_of_supply": 4.0,
+          "pending_sales": 267,
+          "median_dom": 41,
+          "inventory": 276,
+          "active_listings": 522,
+          "median_sale_price": 522000,
+          "homes_sold": 210,
+          "pending_to_active_ratio": 51.1,
+          "break_even_years": 8.1
+        },
+        {
+          "period_begin": "2026-04-01",
+          "period_end": "2026-06-30",
+          "months_of_supply": 3.5,
+          "pending_sales": 255,
+          "median_dom": 40,
+          "inventory": 285,
+          "active_listings": 541,
+          "median_sale_price": 530000,
+          "homes_sold": 245,
+          "pending_to_active_ratio": 47.1,
+          "break_even_years": 8.6
+        },
+        {
+          "period_begin": "2026-05-01",
+          "period_end": "2026-07-31",
+          "months_of_supply": 3.5,
+          "pending_sales": 254,
+          "median_dom": 46,
+          "inventory": 281,
+          "active_listings": 582,
+          "median_sale_price": 519000,
+          "homes_sold": 243,
+          "pending_to_active_ratio": 43.6,
+          "break_even_years": 8.4
+        },
+        {
+          "period_begin": "2026-06-01",
+          "period_end": "2026-08-31",
+          "months_of_supply": 3.3,
+          "pending_sales": 229,
+          "median_dom": 48,
+          "inventory": 251,
+          "active_listings": 543,
+          "median_sale_price": 510000,
+          "homes_sold": 231,
+          "pending_to_active_ratio": 42.2,
+          "break_even_years": 7.7
+        },
+        {
+          "period_begin": "2026-07-01",
+          "period_end": "2026-09-30",
+          "months_of_supply": 3.7,
+          "pending_sales": 213,
+          "median_dom": 57,
+          "inventory": 230,
+          "active_listings": 504,
+          "median_sale_price": 465730,
+          "homes_sold": 193,
+          "pending_to_active_ratio": 42.3,
+          "break_even_years": 5.9
+        },
+        {
+          "period_begin": "2026-08-01",
+          "period_end": "2026-10-31",
+          "months_of_supply": 3.4,
+          "pending_sales": 179,
+          "median_dom": 66,
+          "inventory": 195,
+          "active_listings": 441,
+          "median_sale_price": 483533,
+          "homes_sold": 176,
+          "pending_to_active_ratio": 40.6,
+          "break_even_years": 7.9
+        },
+        {
+          "period_begin": "2026-09-01",
+          "period_end": "2026-11-30",
+          "months_of_supply": 3.5,
+          "pending_sales": 162,
+          "median_dom": 74,
+          "inventory": 185,
+          "active_listings": 401,
+          "median_sale_price": 458916,
+          "homes_sold": 161,
+          "pending_to_active_ratio": 40.4,
+          "break_even_years": 6.0
+        }
+      ]
+    },
+    "78641": {
+      "code": "78641",
+      "label": "Leander",
+      "name": "78641 (Leander)",
+      "status": {
+        "level": "green",
+        "emoji": "🟢",
+        "label": "买方占优 / 维持观望",
+        "summary": "库存与周转仍偏向买家，可继续按原计划租房观察或从容议价。",
+        "alerts": []
+      },
+      "latest": {
+        "housing_period": "2026-09-01",
+        "housing_period_end": "2026-11-30",
+        "housing_source_updated": "2026-12-03",
+        "kpis": {
+          "months_of_supply": {
+            "value": 6.3,
+            "mom_diff": 0.5,
+            "mom_pct": 8.6,
+            "yoy_diff": 0.8,
+            "yoy_pct": 14.5
+          },
+          "pending_sales": {
+            "value": 310,
+            "mom_diff": -11,
+            "mom_pct": -3.4,
+            "yoy_diff": -72,
+            "yoy_pct": -18.8
+          },
+          "median_dom": {
+            "value": 91,
+            "mom_diff": 7,
+            "mom_pct": 8.3,
+            "yoy_diff": -5,
+            "yoy_pct": -5.2
+          },
+          "inventory": {
+            "value": 613,
+            "mom_diff": -32,
+            "mom_pct": -5.0,
+            "yoy_diff": -51,
+            "yoy_pct": -7.7
+          },
+          "active_listings": {
+            "value": 1056,
+            "mom_diff": -83,
+            "mom_pct": -7.3,
+            "yoy_diff": -135,
+            "yoy_pct": -11.3
+          },
+          "median_sale_price": {
+            "value": 439814,
+            "mom_diff": -14186,
+            "mom_pct": -3.1,
+            "yoy_diff": -10186,
+            "yoy_pct": -2.3
+          },
+          "homes_sold": {
+            "value": 293,
+            "mom_diff": -49,
+            "mom_pct": -14.3,
+            "yoy_diff": -72,
+            "yoy_pct": -19.7
+          },
+          "pending_to_active_ratio": {
+            "value": 29.4,
+            "mom_diff": 1.2,
+            "mom_pct": 4.3,
+            "yoy_diff": -2.7,
+            "yoy_pct": -8.4
+          },
+          "break_even_years": {
+            "value": 6.9,
+            "mom_diff": -1.3,
+            "mom_pct": -15.9,
+            "yoy_diff": 1.9,
+            "yoy_pct": 38.0,
+            "monthly_rent": 2712,
+            "monthly_own_cost": 3595,
+            "monthly_pi": 2391,
+            "rate_used": 7.21,
+            "price_used": 439814,
+            "baseline_price": 467618
+          }
+        }
+      },
+      "housing_history": [
+        {
+          "period_begin": "2024-10-01",
+          "period_end": "2024-12-31",
+          "months_of_supply": 3.4,
+          "pending_sales": 371,
+          "median_dom": 91,
+          "inventory": 425,
+          "active_listings": 934,
+          "median_sale_price": 510000,
+          "homes_sold": 387,
+          "pending_to_active_ratio": 39.7,
+          "break_even_years": 13.1
+        },
+        {
+          "period_begin": "2024-11-01",
+          "period_end": "2025-01-31",
+          "months_of_supply": 4.0,
+          "pending_sales": 352,
+          "median_dom": 91,
+          "inventory": 460,
+          "active_listings": 898,
+          "median_sale_price": 486090,
+          "homes_sold": 355,
+          "pending_to_active_ratio": 39.2,
+          "break_even_years": 10.3
+        },
+        {
+          "period_begin": "2024-12-01",
+          "period_end": "2025-02-28",
+          "months_of_supply": 4.6,
+          "pending_sales": 351,
+          "median_dom": 90,
+          "inventory": 506,
+          "active_listings": 910,
+          "median_sale_price": 467870,
+          "homes_sold": 332,
+          "pending_to_active_ratio": 38.6,
+          "break_even_years": 7.5
+        },
+        {
+          "period_begin": "2025-01-01",
+          "period_end": "2025-03-31",
+          "months_of_supply": 5.8,
+          "pending_sales": 375,
+          "median_dom": 87,
+          "inventory": 626,
+          "active_listings": 994,
+          "median_sale_price": 467800,
+          "homes_sold": 324,
+          "pending_to_active_ratio": 37.7,
+          "break_even_years": 7.1
+        },
+        {
+          "period_begin": "2025-02-01",
+          "period_end": "2025-04-30",
+          "months_of_supply": 6.8,
+          "pending_sales": 402,
+          "median_dom": 66,
+          "inventory": 784,
+          "active_listings": 1187,
+          "median_sale_price": 469000,
+          "homes_sold": 341,
+          "pending_to_active_ratio": 33.9,
+          "break_even_years": 7.8
+        },
+        {
+          "period_begin": "2025-03-01",
+          "period_end": "2025-05-31",
+          "months_of_supply": 7.1,
+          "pending_sales": 450,
+          "median_dom": 56,
+          "inventory": 883,
+          "active_listings": 1337,
+          "median_sale_price": 484995,
+          "homes_sold": 384,
+          "pending_to_active_ratio": 33.7,
+          "break_even_years": 9.8
+        },
+        {
+          "period_begin": "2025-04-01",
+          "period_end": "2025-06-30",
+          "months_of_supply": 6.7,
+          "pending_sales": 466,
+          "median_dom": 56,
+          "inventory": 893,
+          "active_listings": 1413,
+          "median_sale_price": 471575,
+          "homes_sold": 404,
+          "pending_to_active_ratio": 33.0,
+          "break_even_years": 7.8
+        },
+        {
+          "period_begin": "2025-05-01",
+          "period_end": "2025-07-31",
+          "months_of_supply": 6.4,
+          "pending_sales": 464,
+          "median_dom": 66,
+          "inventory": 884,
+          "active_listings": 1451,
+          "median_sale_price": 473000,
+          "homes_sold": 423,
+          "pending_to_active_ratio": 32.0,
+          "break_even_years": 7.7
+        },
+        {
+          "period_begin": "2025-06-01",
+          "period_end": "2025-08-31",
+          "months_of_supply": 6.3,
+          "pending_sales": 428,
+          "median_dom": 74,
+          "inventory": 849,
+          "active_listings": 1432,
+          "median_sale_price": 470575,
+          "homes_sold": 414,
+          "pending_to_active_ratio": 29.9,
+          "break_even_years": 7.0
+        },
+        {
+          "period_begin": "2025-07-01",
+          "period_end": "2025-09-30",
+          "months_of_supply": 6.0,
+          "pending_sales": 418,
+          "median_dom": 86,
+          "inventory": 786,
+          "active_listings": 1343,
+          "median_sale_price": 470000,
+          "homes_sold": 403,
+          "pending_to_active_ratio": 31.1,
+          "break_even_years": 6.1
+        },
+        {
+          "period_begin": "2025-08-01",
+          "period_end": "2025-10-31",
+          "months_of_supply": 5.9,
+          "pending_sales": 397,
+          "median_dom": 94,
+          "inventory": 760,
+          "active_listings": 1301,
+          "median_sale_price": 467513,
+          "homes_sold": 392,
+          "pending_to_active_ratio": 30.5,
+          "break_even_years": 5.6
+        },
+        {
+          "period_begin": "2025-09-01",
+          "period_end": "2025-11-30",
+          "months_of_supply": 5.5,
+          "pending_sales": 382,
+          "median_dom": 96,
+          "inventory": 664,
+          "active_listings": 1191,
+          "median_sale_price": 450000,
+          "homes_sold": 365,
+          "pending_to_active_ratio": 32.1,
+          "break_even_years": 5.0
+        },
+        {
+          "period_begin": "2025-10-01",
+          "period_end": "2025-12-31",
+          "months_of_supply": 4.5,
+          "pending_sales": 379,
+          "median_dom": 107,
+          "inventory": 555,
+          "active_listings": 1105,
+          "median_sale_price": 459000,
+          "homes_sold": 377,
+          "pending_to_active_ratio": 34.3,
+          "break_even_years": 5.2
+        },
+        {
+          "period_begin": "2025-11-01",
+          "period_end": "2026-01-31",
+          "months_of_supply": 4.6,
+          "pending_sales": 398,
+          "median_dom": 123,
+          "inventory": 544,
+          "active_listings": 1060,
+          "median_sale_price": 455000,
+          "homes_sold": 363,
+          "pending_to_active_ratio": 37.5,
+          "break_even_years": 4.9
+        },
+        {
+          "period_begin": "2025-12-01",
+          "period_end": "2026-02-28",
+          "months_of_supply": 4.7,
+          "pending_sales": 411,
+          "median_dom": 123,
+          "inventory": 590,
+          "active_listings": 1066,
+          "median_sale_price": 469945,
+          "homes_sold": 378,
+          "pending_to_active_ratio": 38.6,
+          "break_even_years": 5.3
+        },
+        {
+          "period_begin": "2026-01-01",
+          "period_end": "2026-03-31",
+          "months_of_supply": 6.0,
+          "pending_sales": 459,
+          "median_dom": 113,
+          "inventory": 712,
+          "active_listings": 1144,
+          "median_sale_price": 459995,
+          "homes_sold": 358,
+          "pending_to_active_ratio": 40.1,
+          "break_even_years": 5.8
+        },
+        {
+          "period_begin": "2026-02-01",
+          "period_end": "2026-04-30",
+          "months_of_supply": 5.2,
+          "pending_sales": 498,
+          "median_dom": 87,
+          "inventory": 745,
+          "active_listings": 1241,
+          "median_sale_price": 470000,
+          "homes_sold": 429,
+          "pending_to_active_ratio": 40.1,
+          "break_even_years": 6.1
+        },
+        {
+          "period_begin": "2026-03-01",
+          "period_end": "2026-05-31",
+          "months_of_supply": 5.3,
+          "pending_sales": 529,
+          "median_dom": 78,
+          "inventory": 792,
+          "active_listings": 1306,
+          "median_sale_price": 465000,
+          "homes_sold": 461,
+          "pending_to_active_ratio": 40.5,
+          "break_even_years": 6.5
+        },
+        {
+          "period_begin": "2026-04-01",
+          "period_end": "2026-06-30",
+          "months_of_supply": 4.9,
+          "pending_sales": 501,
+          "median_dom": 70,
+          "inventory": 812,
+          "active_listings": 1368,
+          "median_sale_price": 459950,
+          "homes_sold": 505,
+          "pending_to_active_ratio": 36.6,
+          "break_even_years": 6.1
+        },
+        {
+          "period_begin": "2026-05-01",
+          "period_end": "2026-07-31",
+          "months_of_supply": 5.2,
+          "pending_sales": 462,
+          "median_dom": 71,
+          "inventory": 807,
+          "active_listings": 1356,
+          "median_sale_price": 466206,
+          "homes_sold": 473,
+          "pending_to_active_ratio": 34.1,
+          "break_even_years": 7.0
+        },
+        {
+          "period_begin": "2026-06-01",
+          "period_end": "2026-08-31",
+          "months_of_supply": 5.2,
+          "pending_sales": 434,
+          "median_dom": 73,
+          "inventory": 753,
+          "active_listings": 1320,
+          "median_sale_price": 465495,
+          "homes_sold": 440,
+          "pending_to_active_ratio": 32.9,
+          "break_even_years": 6.9
+        },
+        {
+          "period_begin": "2026-07-01",
+          "period_end": "2026-09-30",
+          "months_of_supply": 5.6,
+          "pending_sales": 387,
+          "median_dom": 78,
+          "inventory": 701,
+          "active_listings": 1249,
+          "median_sale_price": 470000,
+          "homes_sold": 385,
+          "pending_to_active_ratio": 31.0,
+          "break_even_years": 8.9
+        },
+        {
+          "period_begin": "2026-08-01",
+          "period_end": "2026-10-31",
+          "months_of_supply": 5.8,
+          "pending_sales": 321,
+          "median_dom": 84,
+          "inventory": 645,
+          "active_listings": 1139,
+          "median_sale_price": 454000,
+          "homes_sold": 342,
+          "pending_to_active_ratio": 28.2,
+          "break_even_years": 8.2
+        },
+        {
+          "period_begin": "2026-09-01",
+          "period_end": "2026-11-30",
+          "months_of_supply": 6.3,
+          "pending_sales": 310,
+          "median_dom": 91,
+          "inventory": 613,
+          "active_listings": 1056,
+          "median_sale_price": 439814,
+          "homes_sold": 293,
+          "pending_to_active_ratio": 29.4,
+          "break_even_years": 6.9
+        }
+      ]
+    }
+  }
+}

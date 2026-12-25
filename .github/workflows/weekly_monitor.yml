@@ -1,0 +1,70 @@
+name: Weekly Williamson County Housing Monitor
+
+on:
+  schedule:
+    # Every Monday at 14:00 UTC (8:00 AM CST / 9:00 AM CDT Austin time)
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview report in logs without sending email"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run housing market monitor
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+          ALERT_MOI_BELOW: ${{ vars.ALERT_MOI_BELOW }}
+          ALERT_DOM_BELOW: ${{ vars.ALERT_DOM_BELOW }}
+          ALERT_RATE_BELOW: ${{ vars.ALERT_RATE_BELOW }}
+          ALERT_BREAK_EVEN_BELOW: ${{ vars.ALERT_BREAK_EVEN_BELOW }}
+          ALERT_ABSORPTION_ABOVE: ${{ vars.ALERT_ABSORPTION_ABOVE }}
+          RENT_MONTHLY: ${{ vars.RENT_MONTHLY }}
+          LISTING_YEAR_BUILT_MIN: ${{ vars.LISTING_YEAR_BUILT_MIN }}
+          SKIP_LISTINGS: ${{ vars.SKIP_LISTINGS }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: python monitor.py
+
+      - name: Commit and push updated data files
+        if: ${{ !inputs.dry_run }}
+        run: |
+          if [ -n "$(git status --porcelain docs/data/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/data/
+            git commit -m "chore(data): update housing market data"
+            git push
+          else
+            echo "No changes in docs/data/; skipping commit."
+          fi
